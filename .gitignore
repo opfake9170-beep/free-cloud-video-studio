@@ -1,6 +1,7 @@
 node_modules/
 .pnpm-store/
 output/
+output_stock/
 models/
 *.mp4
 *.webm

@@ -71,7 +71,51 @@ def download_piper_voice(voice_name: str, models_dir: Path) -> Path:
     return onnx_path
 
 
-def generate_voiceover(text: str, voice_name: str, models_dir: Path, out_wav: Path) -> None:
+def generate_edge_voiceover(text: str, voice_name: str, rate: str, out_wav: Path) -> None:
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    tmp_mp3 = out_wav.with_suffix(".edge.mp3")
+    edge_bin = shutil.which("edge-tts")
+    base_cmd = [edge_bin] if edge_bin else [sys.executable, "-m", "edge_tts"]
+    cmd = base_cmd + [
+        "--voice",
+        voice_name,
+        f"--rate={rate}",
+        "--text",
+        text.strip(),
+        "--write-media",
+        str(tmp_mp3),
+    ]
+    run(cmd)
+    run([
+        "ffmpeg",
+        "-y",
+        "-i",
+        str(tmp_mp3),
+        "-ar",
+        "44100",
+        "-ac",
+        "1",
+        str(out_wav),
+    ])
+
+
+def generate_voiceover(
+    text: str,
+    tts_engine: str,
+    voice_name: str,
+    rate: str,
+    models_dir: Path,
+    out_wav: Path,
+) -> None:
+    if tts_engine == "edge":
+        try:
+            generate_edge_voiceover(text, voice_name, rate, out_wav)
+            return
+        except Exception as exc:
+            print(f"edge-tts failed ({exc}); falling back to Piper...", flush=True)
+            if voice_name not in PIPER_VOICES:
+                voice_name = "hi_IN-rohan-medium"
+
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     onnx_path = download_piper_voice(voice_name, models_dir)
     piper_bin = shutil.which("piper")
@@ -449,19 +493,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Free Cloud Video Pipeline")
     parser.add_argument("--script-file", type=Path, default=Path("script.txt"))
     parser.add_argument("--text", type=str, default=None)
+    parser.add_argument("--audio-file", type=Path, default=None, help="Optional custom voiceover file (skips TTS)")
     parser.add_argument("--title", type=str, default="Automated Cloud Video")
-    parser.add_argument("--voice", type=str, default="hi_IN-rohan-medium")
+    parser.add_argument("--tts-engine", type=str, default="edge", choices=["edge", "piper"])
+    parser.add_argument("--voice", type=str, default="hi-IN-MadhurNeural")
+    parser.add_argument("--rate", type=str, default="+10%", help="Edge TTS speaking rate, e.g. +10%% or -5%%")
     parser.add_argument("--whisper-model", type=str, default="base")
-    parser.add_argument("--resolution", type=str, default="portrait", choices=["1080p", "portrait", "4k"])
+    parser.add_argument("--resolution", type=str, default="portrait", choices=["1080p", "portrait", "4k", "landscape", "portrait-4k", "landscape-4k"])
     parser.add_argument("--fps", type=int, default=30)
     parser.add_argument("--preserve-html", action="store_true", help="Keep custom index.html scenes and only attach audio")
     parser.add_argument("--project-dir", type=Path, default=Path("demo"))
     parser.add_argument("--output", type=Path, default=Path("output/final_video.mp4"))
     args = parser.parse_args()
-
-    text = args.text if args.text else args.script_file.read_text(encoding="utf-8")
-    if not text.strip():
-        raise ValueError("Script text is empty.")
 
     project_dir = args.project_dir.resolve()
     assets_dir = project_dir / "assets"
@@ -472,8 +515,16 @@ def main() -> None:
     captions_json = assets_dir / "captions.json"
     captions_srt = assets_dir / "captions.srt"
 
-    print("1/5 Generating Piper TTS voiceover...")
-    generate_voiceover(text, args.voice, models_dir, raw_wav)
+    if args.audio_file:
+        print(f"1/5 Using custom audio file: {args.audio_file}...")
+        assets_dir.mkdir(parents=True, exist_ok=True)
+        run(["ffmpeg", "-y", "-i", str(args.audio_file.resolve()), "-ar", "44100", "-ac", "1", str(raw_wav)])
+    else:
+        text = args.text if args.text else args.script_file.read_text(encoding="utf-8")
+        if not text.strip():
+            raise ValueError("Script text is empty.")
+        print(f"1/5 Generating {args.tts_engine.upper()} TTS voiceover ({args.voice})...")
+        generate_voiceover(text, args.tts_engine, args.voice, args.rate, models_dir, raw_wav)
 
     print("2/5 Removing dead air with Auto-Editor / FFmpeg...")
     trim_silence(raw_wav, clean_wav)

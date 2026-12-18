@@ -25,18 +25,33 @@ on:
           - portrait
           - 1080p
           - 4k
-      voice:
-        description: "Piper TTS voice"
+      tts_engine:
+        description: "Voice engine (edge = natural neural voices, piper = offline)"
         required: true
-        default: "hi_IN-rohan-medium"
+        default: "edge"
         type: choice
         options:
+          - edge
+          - piper
+      voice:
+        description: "Narrator voice"
+        required: true
+        default: "hi-IN-MadhurNeural"
+        type: choice
+        options:
+          - hi-IN-MadhurNeural
+          - hi-IN-SwaraNeural
+          - en-IN-PrabhatNeural
+          - en-IN-NeerjaNeural
+          - en-US-AndrewNeural
+          - en-US-AriaNeural
           - hi_IN-rohan-medium
           - hi_IN-pratham-medium
-          - hi_IN-priyamvada-medium
           - en_US-lessac-medium
-          - en_US-amy-medium
-          - en_GB-alan-medium
+      rate:
+        description: "Edge TTS speaking speed (e.g. +10% or +0%)"
+        required: true
+        default: "+10%"
       whisper_model:
         description: "Faster-Whisper model"
         required: true
@@ -53,9 +68,6 @@ on:
     paths:
       - "script.txt"
       - "demo/index.html"
-      - "scripts/**"
-      - "requirements.txt"
-      - ".github/workflows/cloud-render.yml"
 
 jobs:
   render-video:
@@ -98,11 +110,13 @@ jobs:
 
       - name: Run full video pipeline
         env:
-          INPUT_TITLE: ${{ github.event.inputs.title || 'Wi-Fi Kaam Kaise Karta Hai?' }}
+          INPUT_TITLE: ${{ github.event.inputs.title || 'Stock Market Kaise Kaam Karta Hai?' }}
           INPUT_TEXT: ${{ github.event.inputs.script_text || '' }}
           INPUT_PRESERVE: ${{ github.event.inputs.preserve_html || 'true' }}
           INPUT_RES: ${{ github.event.inputs.resolution || 'portrait' }}
-          INPUT_VOICE: ${{ github.event.inputs.voice || 'hi_IN-rohan-medium' }}
+          INPUT_ENGINE: ${{ github.event.inputs.tts_engine || 'edge' }}
+          INPUT_VOICE: ${{ github.event.inputs.voice || 'hi-IN-MadhurNeural' }}
+          INPUT_RATE: ${{ github.event.inputs.rate || '+10%' }}
           INPUT_MODEL: ${{ github.event.inputs.whisper_model || 'base' }}
         run: |
           export PATH="$PWD/node_modules/.bin:$PATH"
@@ -115,14 +129,18 @@ jobs:
               --title "$INPUT_TITLE" \
               --text "$INPUT_TEXT" \
               --resolution "$INPUT_RES" \
+              --tts-engine "$INPUT_ENGINE" \
               --voice "$INPUT_VOICE" \
+              --rate "$INPUT_RATE" \
               --whisper-model "$INPUT_MODEL" $EXTRA_FLAGS
           else
             python scripts/cloud_pipeline.py \
               --title "$INPUT_TITLE" \
               --script-file script.txt \
               --resolution "$INPUT_RES" \
+              --tts-engine "$INPUT_ENGINE" \
               --voice "$INPUT_VOICE" \
+              --rate "$INPUT_RATE" \
               --whisper-model "$INPUT_MODEL" $EXTRA_FLAGS
           fi
 
