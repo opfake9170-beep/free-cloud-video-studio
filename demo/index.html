@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #040711;
+        --cyan: #38bdf8;
+        --teal: #2dd4bf;
+        --amber: #facc15;
+        --ink: #f8fafc;
+        --glass: rgba(6, 12, 28, 0.78);
+        --border: rgba(56, 189, 248, 0.42);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: sans-serif;
+      }
+
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+
+      .scene-layer {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        opacity: 0;
+      }
+
+      .scene-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .vignette {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(180deg, rgba(4, 7, 17, 0.88) 0%, rgba(4, 7, 17, 0.12) 26%, rgba(4, 7, 17, 0.08) 66%, rgba(4, 7, 17, 0.92) 100%);
+        pointer-events: none;
+      }
+
+      .hud-top {
+        position: absolute;
+        top: 76px;
+        left: 56px;
+        right: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 30;
+      }
+
+      .channel-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 26px;
+        border-radius: 999px;
+        background: var(--glass);
+        border: 2px solid var(--border);
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--cyan);
+      }
+
+      .pulse-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--teal);
+        box-shadow: 0 0 18px var(--teal);
+      }
+
+      .chapter-tag {
+        padding: 14px 24px;
+        border-radius: 999px;
+        background: rgba(250, 204, 21, 0.16);
+        border: 2px solid rgba(250, 204, 21, 0.55);
+        color: var(--amber);
+        font-size: 25px;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+      }
+
+      .header-block {
+        position: absolute;
+        top: 174px;
+        left: 56px;
+        right: 56px;
+        text-align: center;
+        z-index: 20;
+      }
+
+      .kicker {
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--teal);
+        margin-bottom: 14px;
+        text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+      }
+
+      .headline {
+        font-size: 64px;
+        font-weight: 900;
+        line-height: 1.13;
+        letter-spacing: -0.02em;
+        text-shadow: 0 10px 32px rgba(0, 0, 0, 0.9);
+      }
+
+      .hi {
+        color: var(--amber);
+      }
+
+      .cy {
+        color: var(--cyan);
+      }
+
+      /* Animated 3D Callout Tags pinned over the hardware diagrams */
+      .callout-pin {
+        position: absolute;
+        padding: 14px 24px;
+        border-radius: 18px;
+        background: rgba(6, 12, 28, 0.86);
+        border: 2px solid var(--cyan);
+        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.7);
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--ink);
+        z-index: 22;
+      }
+
+      .callout-pin.gold {
+        border-color: var(--amber);
+        color: var(--amber);
+      }
+
+      .callout-pin.teal {
+        border-color: var(--teal);
+        color: var(--teal);
+      }
+
+      .svg-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 18;
+        pointer-events: none;
+      }
+
+      /* Synced Hinglish Storyteller Captions */
+      .caption-stage {
+        position: absolute;
+        left: 52px;
+        right: 52px;
+        bottom: 92px;
+        height: 210px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 35;
+      }
+
+      .caption-line {
+        position: absolute;
+        width: 100%;
+        text-align: center;
+        padding: 24px 32px;
+        border-radius: 26px;
+        background: rgba(4, 7, 17, 0.9);
+        border: 2px solid rgba(250, 204, 21, 0.55);
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.8);
+        font-size: 40px;
+        font-weight: 800;
+        line-height: 1.3;
+        color: var(--ink);
+        opacity: 0;
+      }
+
+      .caption-line .em {
+        color: var(--amber);
+      }
+
+      .progress-wrap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 14px;
+        background: rgba(255, 255, 255, 0.12);
+        z-index: 40;
+      }
+
+      #progress-bar {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, var(--cyan), var(--teal), var(--amber));
+        transform-origin: left center;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="30"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- SCENE 1: HOOK (0 - 5.5s) -->
+      <section class="scene-layer" id="scene-1">
+        <img class="scene-img" id="img-1" src="assets/scenes/scene1_hook.jpg" alt="Wi-Fi Hook 3D" />
+        <div class="vignette"></div>
+        <div class="header-block">
+          <div class="kicker">3D Science Breakdown</div>
+          <h1 class="headline">Bina Wire Ke <span class="hi">4K Video</span><br />Hawa Se Kaise Aata Hai?</h1>
+        </div>
+        <div class="callout-pin gold" id="s1-pin-1" style="top: 610px; left: 90px;">4K Video Stream</div>
+        <div class="callout-pin" id="s1-pin-2" style="top: 1060px; right: 76px;">Invisible Radio Waves</div>
+        <div class="callout-pin teal" id="s1-pin-3" style="top: 1360px; left: 95px;">Wi-Fi Router</div>
+      </section>
+
+      <!-- SCENE 2: ROUTER CUTAWAY & BINARY TO WAVES (5.5 - 12.0s) -->
+      <section class="scene-layer" id="scene-2">
+        <img class="scene-img" id="img-2" src="assets/scenes/scene2_router.jpg" alt="Router Cutaway 3D" />
+        <div class="vignette"></div>
+        <div class="header-block">
+          <div class="kicker">Step 01 · Inside The Router</div>
+          <h2 class="headline">Router <span class="cy">0 &amp; 1</span> Ko<br /><span class="hi">Radio Waves</span> Me Badalta Hai</h2>
+        </div>
+        <div class="callout-pin gold" id="s2-pin-1" style="top: 560px; right: 80px;">2.4 / 5 GHz Waves</div>
+        <div class="callout-pin" id="s2-pin-2" style="top: 970px; left: 74px;">Binary Bits (0 &amp; 1)</div>
+        <div class="callout-pin teal" id="s2-pin-3" style="top: 1380px; right: 86px;">RF Transmitter Chip</div>
+      </section>
+
+      <!-- SCENE 3: QAM WAVES THROUGH WALL (12.0 - 19.0s) -->
+      <section class="scene-layer" id="scene-3">
+        <img class="scene-img" id="img-3" src="assets/scenes/scene3_waves.jpg" alt="QAM Waves 3D" />
+        <div class="vignette"></div>
+        <div class="header-block">
+          <div class="kicker">Step 02 · QAM Modulation</div>
+          <h2 class="headline">Ek Wave Par <span class="hi">Karodon Bits</span><br />Deewar Paar Karte Hain</h2>
+        </div>
+        <div class="callout-pin" id="s3-pin-1" style="top: 630px; left: 82px;">Amplitude + Phase</div>
+        <div class="callout-pin gold" id="s3-pin-2" style="top: 930px; right: 76px;">Data Packets</div>
+        <div class="callout-pin teal" id="s3-pin-3" style="top: 1300px; left: 96px;">Passes Through Walls</div>
+      </section>
+
+      <!-- SCENE 4: PHONE EXPLODED CUTAWAY (19.0 - 25.5s) -->
+      <section class="scene-layer" id="scene-4">
+        <img class="scene-img" id="img-4" src="assets/scenes/scene4_phone.jpg" alt="Smartphone Exploded 3D" />
+        <div class="vignette"></div>
+        <div class="header-block">
+          <div class="kicker">Step 03 · Inside Your Phone</div>
+          <h2 class="headline">Phone Ka <span class="cy">Antenna</span> Waves Ko<br />Wapas <span class="hi">Video</span> Banata Hai</h2>
+        </div>
+        <div class="callout-pin gold" id="s4-pin-1" style="top: 720px; left: 80px;">Internal Wi-Fi Antenna</div>
+        <div class="callout-pin teal" id="s4-pin-2" style="top: 1100px; right: 78px;">Decoder SoC Chip</div>
+        <div class="callout-pin" id="s4-pin-3" style="top: 1390px; left: 95px;">Latency &lt; 5 ms</div>
+      </section>
+
+      <!-- SCENE 5: FULL DIORAMA RECAP (25.5 - 30.0s) -->
+      <section class="scene-layer" id="scene-5">
+        <img class="scene-img" id="img-5" src="assets/scenes/scene5_recap.jpg" alt="Full Network Diorama 3D" />
+        <div class="vignette"></div>
+        <div class="header-block">
+          <div class="kicker">Complete Pipeline Recap</div>
+          <h2 class="headline">Fiber → <span class="cy">Router</span> → <span class="hi">Phone</span></h2>
+        </div>
+        <div class="callout-pin gold" id="s5-pin-1" style="top: 630px; left: 90px;">1. 4K Video Ready</div>
+        <div class="callout-pin" id="s5-pin-2" style="top: 970px; right: 82px;">2. 2.4 / 5 GHz Radio</div>
+        <div class="callout-pin teal" id="s5-pin-3" style="top: 1370px; left: 90px;">3. Fiber Optic Data</div>
+      </section>
+
+      <!-- Top HUD -->
+      <div class="hud-top">
+        <div class="channel-badge" id="channel-badge">
+          <span class="pulse-dot"></span>
+          <span>How Things Work</span>
+        </div>
+        <div class="chapter-tag" id="chapter-tag">WI-FI 3D</div>
+      </div>
+
+      <!-- Hinglish Captions -->
+      <div class="caption-stage">
+        <div class="caption-line" id="cap-1">Bina kisi wire ke aapka phone <span class="em">4K video</span> kaise chalata hai?</div>
+        <div class="caption-line" id="cap-2">Chaliye dekhte hain <span class="em">Wi-Fi</span> sach mein kaam kaise karta hai!</div>
+        <div class="caption-line" id="cap-3">Router fiber ke <span class="em">0 aur 1</span> ko RF chip se radio waves me badalta hai.</div>
+        <div class="caption-line" id="cap-4">Ye <span class="em">2.4 aur 5 GHz</span> waves hawa me tezi se travel karti hain.</div>
+        <div class="caption-line" id="cap-5"><span class="em">QAM modulation</span> ek wave par karodon bits pack karke deewar paar karta hai!</div>
+        <div class="caption-line" id="cap-6">Phone ka <span class="em">internal antenna</span> in waves ko pakadta hai...</div>
+        <div class="caption-line" id="cap-7">Aur processor milliseconds me wapas <span class="em">video frames</span> bana deta hai!</div>
+        <div class="caption-line" id="cap-8">Fiber se phone tak poora magic — aise hi breakdowns ke liye <span class="em">Follow</span> karein!</div>
+      </div>
+
+      <div class="progress-wrap">
+        <div id="progress-bar"></div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#progress-bar", { scaleX: 0 }, { scaleX: 1, duration: 30, ease: "none" }, 0);
+      tl.fromTo("#channel-badge", { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0);
+      tl.fromTo("#chapter-tag", { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.1);
+
+      // Scene 1: 0s -> 5.5s (3D camera zoom in)
+      tl.fromTo("#scene-1", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 0);
+      tl.fromTo("#img-1", { scale: 1.0, y: 12 }, { scale: 1.1, y: -18, duration: 5.5, ease: "none" }, 0);
+      tl.fromTo("#s1-pin-1", { opacity: 0, x: -35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 0.5);
+      tl.fromTo("#s1-pin-2", { opacity: 0, x: 35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 1.2);
+      tl.fromTo("#s1-pin-3", { opacity: 0, x: -35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 1.9);
+      tl.to("#scene-1", { opacity: 0, duration: 0.45 }, 5.15);
+
+      // Scene 2: 5.5s -> 12.0s (Router cutaway zoom)
+      tl.fromTo("#scene-2", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 5.3);
+      tl.fromTo("#img-2", { scale: 1.08, x: -12 }, { scale: 1.0, x: 14, duration: 6.7, ease: "none" }, 5.3);
+      tl.fromTo("#s2-pin-3", { opacity: 0, x: 35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 5.9);
+      tl.fromTo("#s2-pin-2", { opacity: 0, x: -35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 6.7);
+      tl.fromTo("#s2-pin-1", { opacity: 0, x: 35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 7.6);
+      tl.to("#scene-2", { opacity: 0, duration: 0.45 }, 11.65);
+
+      // Scene 3: 12.0s -> 19.0s (QAM waves pan)
+      tl.fromTo("#scene-3", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 11.8);
+      tl.fromTo("#img-3", { scale: 1.02, x: 18 }, { scale: 1.12, x: -18, duration: 7.2, ease: "none" }, 11.8);
+      tl.fromTo("#s3-pin-1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 12.4);
+      tl.fromTo("#s3-pin-2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 13.4);
+      tl.fromTo("#s3-pin-3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 14.5);
+      tl.to("#scene-3", { opacity: 0, duration: 0.45 }, 18.65);
+
+      // Scene 4: 19.0s -> 25.5s (Exploded phone vertical tilt)
+      tl.fromTo("#scene-4", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 18.8);
+      tl.fromTo("#img-4", { scale: 1.1, y: -16 }, { scale: 1.0, y: 18, duration: 6.7, ease: "none" }, 18.8);
+      tl.fromTo("#s4-pin-1", { opacity: 0, x: -35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 19.4);
+      tl.fromTo("#s4-pin-2", { opacity: 0, x: 35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 20.4);
+      tl.fromTo("#s4-pin-3", { opacity: 0, x: -35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 21.4);
+      tl.to("#scene-4", { opacity: 0, duration: 0.45 }, 25.15);
+
+      // Scene 5: 25.5s -> 30.0s (Diorama zoom out)
+      tl.fromTo("#scene-5", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 25.3);
+      tl.fromTo("#img-5", { scale: 1.1, y: 16 }, { scale: 1.0, y: 0, duration: 4.7, ease: "power1.out" }, 25.3);
+      tl.fromTo("#s5-pin-3", { opacity: 0, x: -35 }, { opacity: 1, x: 0, duration: 0.4, ease: "back.out(1.6)" }, 25.8);
+      tl.fromTo("#s5-pin-2", { opacity: 0, x: 35 }, { opacity: 1, x: 0, duration: 0.4, ease: "back.out(1.6)" }, 26.4);
+      tl.fromTo("#s5-pin-1", { opacity: 0, x: -35 }, { opacity: 1, x: 0, duration: 0.4, ease: "back.out(1.6)" }, 27.0);
+
+      // Synced Hinglish captions
+      const caps = [
+        ["#cap-1", 0.1, 2.7],
+        ["#cap-2", 2.8, 5.4],
+        ["#cap-3", 5.5, 8.7],
+        ["#cap-4", 8.8, 11.9],
+        ["#cap-5", 12.0, 18.8],
+        ["#cap-6", 18.9, 22.1],
+        ["#cap-7", 22.2, 25.4],
+        ["#cap-8", 25.5, 29.8]
+      ];
+      caps.forEach(([sel, start, end]) => {
+        tl.fromTo(sel, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, start);
+        tl.to(sel, { opacity: 0, y: -16, duration: 0.2 }, end);
+      });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

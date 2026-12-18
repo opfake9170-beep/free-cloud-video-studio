@@ -1,0 +1,134 @@
+name: Free Cloud Video Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "Video title shown on screen"
+        required: true
+        default: "Wi-Fi Kaam Kaise Karta Hai?"
+      script_text:
+        description: "Script text for Piper TTS (leave blank to use script.txt)"
+        required: false
+        default: ""
+      preserve_html:
+        description: "Keep custom demo/index.html scenes (Professor-of-How Wi-Fi explainer)"
+        required: true
+        default: true
+        type: boolean
+      resolution:
+        description: "Output resolution"
+        required: true
+        default: "portrait"
+        type: choice
+        options:
+          - portrait
+          - 1080p
+          - 4k
+      voice:
+        description: "Piper TTS voice"
+        required: true
+        default: "hi_IN-rohan-medium"
+        type: choice
+        options:
+          - hi_IN-rohan-medium
+          - hi_IN-pratham-medium
+          - hi_IN-priyamvada-medium
+          - en_US-lessac-medium
+          - en_US-amy-medium
+          - en_GB-alan-medium
+      whisper_model:
+        description: "Faster-Whisper model"
+        required: true
+        default: "base"
+        type: choice
+        options:
+          - tiny
+          - base
+          - small
+          - tiny.en
+          - base.en
+          - small.en
+  push:
+    paths:
+      - "script.txt"
+      - "demo/index.html"
+
+jobs:
+  render-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg and Chromium system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Node dependencies (HyperFrames + GSAP)
+        run: pnpm install --allow-build esbuild
+
+      - name: Ensure HyperFrames headless Chrome
+        run: pnpm exec hyperframes browser ensure
+
+      - name: Install Python media tools (Piper, Faster-Whisper, Auto-Editor)
+        run: |
+          python -m pip install --upgrade pip
+          pip install piper-tts faster-whisper auto-editor
+
+      - name: Run full video pipeline
+        env:
+          INPUT_TITLE: ${{ github.event.inputs.title || 'Wi-Fi Kaam Kaise Karta Hai?' }}
+          INPUT_TEXT: ${{ github.event.inputs.script_text || '' }}
+          INPUT_PRESERVE: ${{ github.event.inputs.preserve_html || 'true' }}
+          INPUT_RES: ${{ github.event.inputs.resolution || 'portrait' }}
+          INPUT_VOICE: ${{ github.event.inputs.voice || 'hi_IN-rohan-medium' }}
+          INPUT_MODEL: ${{ github.event.inputs.whisper_model || 'base' }}
+        run: |
+          export PATH="$PWD/node_modules/.bin:$PATH"
+          EXTRA_FLAGS=""
+          if [ "$INPUT_PRESERVE" = "true" ]; then
+            EXTRA_FLAGS="--preserve-html"
+          fi
+          if [ -n "$INPUT_TEXT" ]; then
+            python scripts/cloud_pipeline.py \
+              --title "$INPUT_TITLE" \
+              --text "$INPUT_TEXT" \
+              --resolution "$INPUT_RES" \
+              --voice "$INPUT_VOICE" \
+              --whisper-model "$INPUT_MODEL" $EXTRA_FLAGS
+          else
+            python scripts/cloud_pipeline.py \
+              --title "$INPUT_TITLE" \
+              --script-file script.txt \
+              --resolution "$INPUT_RES" \
+              --voice "$INPUT_VOICE" \
+              --whisper-model "$INPUT_MODEL" $EXTRA_FLAGS
+          fi
+
+      - name: Upload rendered MP4 and captions
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-video
+          path: |
+            output/final_video.mp4
+            demo/assets/captions.srt
+            demo/assets/captions.json
+          retention-days: 14

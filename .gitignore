@@ -1,0 +1,11 @@
+node_modules/
+.pnpm-store/
+output/
+models/
+*.mp4
+*.webm
+*.wav
+*.onnx
+*.onnx.json
+__pycache__/
+.DS_Store
