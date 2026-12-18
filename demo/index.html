@@ -6,12 +6,14 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
       :root {
-        --bg: #040711;
+        --bg: #030610;
         --cyan: #38bdf8;
         --teal: #2dd4bf;
+        --green: #22c55e;
+        --red: #fb7185;
         --amber: #facc15;
         --ink: #f8fafc;
-        --glass: rgba(6, 12, 28, 0.78);
+        --glass: rgba(6, 12, 28, 0.82);
         --border: rgba(56, 189, 248, 0.42);
       }
 
@@ -52,28 +54,28 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
+        opacity: 0.72;
       }
 
-      .vignette {
+      .scrim {
         position: absolute;
         inset: 0;
         background:
-          linear-gradient(180deg, rgba(4, 7, 17, 0.88) 0%, rgba(4, 7, 17, 0.12) 26%, rgba(4, 7, 17, 0.08) 66%, rgba(4, 7, 17, 0.92) 100%);
-        pointer-events: none;
+          linear-gradient(180deg, rgba(3, 6, 16, 0.94) 0%, rgba(3, 6, 16, 0.25) 28%, rgba(3, 6, 16, 0.22) 64%, rgba(3, 6, 16, 0.95) 100%);
       }
 
       .hud-top {
         position: absolute;
-        top: 76px;
-        left: 56px;
-        right: 56px;
+        top: 68px;
+        left: 52px;
+        right: 52px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        z-index: 30;
+        z-index: 40;
       }
 
-      .channel-badge {
+      .brand-pill {
         display: inline-flex;
         align-items: center;
         gap: 14px;
@@ -81,39 +83,69 @@
         border-radius: 999px;
         background: var(--glass);
         border: 2px solid var(--border);
-        font-size: 26px;
+        font-size: 25px;
         font-weight: 800;
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--cyan);
       }
 
-      .pulse-dot {
+      .live-dot {
         width: 14px;
         height: 14px;
         border-radius: 50%;
-        background: var(--teal);
-        box-shadow: 0 0 18px var(--teal);
+        background: var(--green);
+        box-shadow: 0 0 18px var(--green);
       }
 
-      .chapter-tag {
+      .topic-pill {
         padding: 14px 24px;
         border-radius: 999px;
         background: rgba(250, 204, 21, 0.16);
         border: 2px solid rgba(250, 204, 21, 0.55);
         color: var(--amber);
-        font-size: 25px;
+        font-size: 24px;
         font-weight: 800;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.06em;
       }
+
+      /* Scrolling Ticker Tape */
+      .ticker-strip {
+        position: absolute;
+        top: 152px;
+        left: 0;
+        right: 0;
+        height: 54px;
+        background: rgba(15, 23, 42, 0.88);
+        border-top: 1.5px solid rgba(56, 189, 248, 0.3);
+        border-bottom: 1.5px solid rgba(56, 189, 248, 0.3);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        z-index: 38;
+      }
+
+      .ticker-track {
+        display: flex;
+        gap: 54px;
+        white-space: nowrap;
+        font-family: monospace;
+        font-size: 24px;
+        font-weight: 800;
+        padding-left: 40px;
+      }
+
+      .t-up { color: var(--green); }
+      .t-dn { color: var(--red); }
+      .t-gd { color: var(--amber); }
 
       .header-block {
         position: absolute;
-        top: 174px;
-        left: 56px;
-        right: 56px;
+        top: 236px;
+        left: 52px;
+        right: 52px;
         text-align: center;
-        z-index: 20;
+        z-index: 30;
       }
 
       .kicker {
@@ -122,89 +154,115 @@
         letter-spacing: 0.16em;
         text-transform: uppercase;
         color: var(--teal);
-        margin-bottom: 14px;
-        text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+        margin-bottom: 12px;
       }
 
       .headline {
-        font-size: 64px;
+        font-size: 62px;
         font-weight: 900;
         line-height: 1.13;
         letter-spacing: -0.02em;
         text-shadow: 0 10px 32px rgba(0, 0, 0, 0.9);
       }
 
-      .hi {
-        color: var(--amber);
-      }
+      .hi { color: var(--amber); }
+      .cy { color: var(--cyan); }
+      .gr { color: var(--green); }
 
-      .cy {
-        color: var(--cyan);
-      }
-
-      /* Animated 3D Callout Tags pinned over the hardware diagrams */
-      .callout-pin {
-        position: absolute;
-        padding: 14px 24px;
-        border-radius: 18px;
-        background: rgba(6, 12, 28, 0.86);
-        border: 2px solid var(--cyan);
-        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.7);
-        font-size: 28px;
-        font-weight: 800;
-        color: var(--ink);
-        z-index: 22;
-      }
-
-      .callout-pin.gold {
-        border-color: var(--amber);
-        color: var(--amber);
-      }
-
-      .callout-pin.teal {
-        border-color: var(--teal);
-        color: var(--teal);
-      }
-
-      .svg-overlay {
+      .mg-canvas {
         position: absolute;
         inset: 0;
-        z-index: 18;
+        z-index: 25;
         pointer-events: none;
       }
 
-      /* Synced Hinglish Storyteller Captions */
+      /* Floating glass cards inside motion-graphics layers */
+      .glass-panel {
+        position: absolute;
+        border-radius: 26px;
+        background: rgba(6, 12, 28, 0.84);
+        border: 2px solid var(--border);
+        box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72);
+        padding: 26px 30px;
+        z-index: 28;
+      }
+
+      .meter-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 26px;
+        font-weight: 800;
+        margin-bottom: 12px;
+      }
+
+      .bar-track {
+        width: 100%;
+        height: 22px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+      }
+
+      .bar-fill-green {
+        width: 100%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #16a34a, #4ade80);
+        transform-origin: left center;
+      }
+
+      .bar-fill-red {
+        width: 100%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #e11d48, #fb7185);
+        transform-origin: left center;
+      }
+
+      .stat-badge {
+        position: absolute;
+        padding: 16px 26px;
+        border-radius: 20px;
+        background: rgba(6, 12, 28, 0.9);
+        border: 2px solid var(--amber);
+        font-size: 28px;
+        font-weight: 900;
+        color: var(--amber);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+        z-index: 32;
+      }
+
+      /* Captions */
       .caption-stage {
         position: absolute;
-        left: 52px;
-        right: 52px;
-        bottom: 92px;
-        height: 210px;
+        left: 48px;
+        right: 48px;
+        bottom: 84px;
+        height: 200px;
         display: flex;
         align-items: center;
         justify-content: center;
-        z-index: 35;
+        z-index: 45;
       }
 
       .caption-line {
         position: absolute;
         width: 100%;
         text-align: center;
-        padding: 24px 32px;
+        padding: 24px 30px;
         border-radius: 26px;
-        background: rgba(4, 7, 17, 0.9);
+        background: rgba(3, 6, 16, 0.92);
         border: 2px solid rgba(250, 204, 21, 0.55);
-        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.8);
-        font-size: 40px;
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.85);
+        font-size: 39px;
         font-weight: 800;
         line-height: 1.3;
-        color: var(--ink);
         opacity: 0;
       }
 
-      .caption-line .em {
-        color: var(--amber);
-      }
+      .caption-line .em { color: var(--amber); }
+      .caption-line .up { color: var(--green); }
 
       .progress-wrap {
         position: absolute;
@@ -213,13 +271,13 @@
         bottom: 0;
         height: 14px;
         background: rgba(255, 255, 255, 0.12);
-        z-index: 40;
+        z-index: 50;
       }
 
       #progress-bar {
         width: 100%;
         height: 100%;
-        background: linear-gradient(90deg, var(--cyan), var(--teal), var(--amber));
+        background: linear-gradient(90deg, var(--green), var(--cyan), var(--amber));
         transform-origin: left center;
       }
     </style>
@@ -233,90 +291,246 @@
       data-width="1080"
       data-height="1920"
     >
-      <!-- SCENE 1: HOOK (0 - 5.5s) -->
-      <section class="scene-layer" id="scene-1">
-        <img class="scene-img" id="img-1" src="assets/scenes/scene1_hook.jpg" alt="Wi-Fi Hook 3D" />
-        <div class="vignette"></div>
-        <div class="header-block">
-          <div class="kicker">3D Science Breakdown</div>
-          <h1 class="headline">Bina Wire Ke <span class="hi">4K Video</span><br />Hawa Se Kaise Aata Hai?</h1>
-        </div>
-        <div class="callout-pin gold" id="s1-pin-1" style="top: 610px; left: 90px;">4K Video Stream</div>
-        <div class="callout-pin" id="s1-pin-2" style="top: 1060px; right: 76px;">Invisible Radio Waves</div>
-        <div class="callout-pin teal" id="s1-pin-3" style="top: 1360px; left: 95px;">Wi-Fi Router</div>
-      </section>
-
-      <!-- SCENE 2: ROUTER CUTAWAY & BINARY TO WAVES (5.5 - 12.0s) -->
-      <section class="scene-layer" id="scene-2">
-        <img class="scene-img" id="img-2" src="assets/scenes/scene2_router.jpg" alt="Router Cutaway 3D" />
-        <div class="vignette"></div>
-        <div class="header-block">
-          <div class="kicker">Step 01 · Inside The Router</div>
-          <h2 class="headline">Router <span class="cy">0 &amp; 1</span> Ko<br /><span class="hi">Radio Waves</span> Me Badalta Hai</h2>
-        </div>
-        <div class="callout-pin gold" id="s2-pin-1" style="top: 560px; right: 80px;">2.4 / 5 GHz Waves</div>
-        <div class="callout-pin" id="s2-pin-2" style="top: 970px; left: 74px;">Binary Bits (0 &amp; 1)</div>
-        <div class="callout-pin teal" id="s2-pin-3" style="top: 1380px; right: 86px;">RF Transmitter Chip</div>
-      </section>
-
-      <!-- SCENE 3: QAM WAVES THROUGH WALL (12.0 - 19.0s) -->
-      <section class="scene-layer" id="scene-3">
-        <img class="scene-img" id="img-3" src="assets/scenes/scene3_waves.jpg" alt="QAM Waves 3D" />
-        <div class="vignette"></div>
-        <div class="header-block">
-          <div class="kicker">Step 02 · QAM Modulation</div>
-          <h2 class="headline">Ek Wave Par <span class="hi">Karodon Bits</span><br />Deewar Paar Karte Hain</h2>
-        </div>
-        <div class="callout-pin" id="s3-pin-1" style="top: 630px; left: 82px;">Amplitude + Phase</div>
-        <div class="callout-pin gold" id="s3-pin-2" style="top: 930px; right: 76px;">Data Packets</div>
-        <div class="callout-pin teal" id="s3-pin-3" style="top: 1300px; left: 96px;">Passes Through Walls</div>
-      </section>
-
-      <!-- SCENE 4: PHONE EXPLODED CUTAWAY (19.0 - 25.5s) -->
-      <section class="scene-layer" id="scene-4">
-        <img class="scene-img" id="img-4" src="assets/scenes/scene4_phone.jpg" alt="Smartphone Exploded 3D" />
-        <div class="vignette"></div>
-        <div class="header-block">
-          <div class="kicker">Step 03 · Inside Your Phone</div>
-          <h2 class="headline">Phone Ka <span class="cy">Antenna</span> Waves Ko<br />Wapas <span class="hi">Video</span> Banata Hai</h2>
-        </div>
-        <div class="callout-pin gold" id="s4-pin-1" style="top: 720px; left: 80px;">Internal Wi-Fi Antenna</div>
-        <div class="callout-pin teal" id="s4-pin-2" style="top: 1100px; right: 78px;">Decoder SoC Chip</div>
-        <div class="callout-pin" id="s4-pin-3" style="top: 1390px; left: 95px;">Latency &lt; 5 ms</div>
-      </section>
-
-      <!-- SCENE 5: FULL DIORAMA RECAP (25.5 - 30.0s) -->
-      <section class="scene-layer" id="scene-5">
-        <img class="scene-img" id="img-5" src="assets/scenes/scene5_recap.jpg" alt="Full Network Diorama 3D" />
-        <div class="vignette"></div>
-        <div class="header-block">
-          <div class="kicker">Complete Pipeline Recap</div>
-          <h2 class="headline">Fiber → <span class="cy">Router</span> → <span class="hi">Phone</span></h2>
-        </div>
-        <div class="callout-pin gold" id="s5-pin-1" style="top: 630px; left: 90px;">1. 4K Video Ready</div>
-        <div class="callout-pin" id="s5-pin-2" style="top: 970px; right: 82px;">2. 2.4 / 5 GHz Radio</div>
-        <div class="callout-pin teal" id="s5-pin-3" style="top: 1370px; left: 90px;">3. Fiber Optic Data</div>
-      </section>
-
-      <!-- Top HUD -->
+      <!-- Top HUD + Live Ticker -->
       <div class="hud-top">
-        <div class="channel-badge" id="channel-badge">
-          <span class="pulse-dot"></span>
-          <span>How Things Work</span>
+        <div class="brand-pill" id="brand-pill">
+          <span class="live-dot"></span>
+          <span>Motion Finance</span>
         </div>
-        <div class="chapter-tag" id="chapter-tag">WI-FI 3D</div>
+        <div class="topic-pill" id="topic-pill">STOCK MARKET 3D</div>
       </div>
 
-      <!-- Hinglish Captions -->
+      <div class="ticker-strip">
+        <div class="ticker-track" id="ticker-track">
+          <span class="t-up">NIFTY 50 ▲ +1.84%</span>
+          <span class="t-gd">SENSEX ▲ +620 PTS</span>
+          <span class="t-up">TECH CORP ▲ +4.12%</span>
+          <span class="t-dn">ENERGY ▼ -0.65%</span>
+          <span class="t-up">BANKING ▲ +2.35%</span>
+          <span class="t-gd">COMPOUNDING +15% CAGR</span>
+          <span class="t-up">NIFTY 50 ▲ +1.84%</span>
+          <span class="t-gd">SENSEX ▲ +620 PTS</span>
+        </div>
+      </div>
+
+      <!-- SCENE 1: HOOK + LIVE CANDLESTICK & LINE MOTION GRAPHICS (0 - 6.5s) -->
+      <section class="scene-layer" id="scene-1">
+        <img class="scene-img" id="img-1" src="assets/scenes/stock1_hook.jpg" alt="Stock Skyscraper" />
+        <div class="scrim"></div>
+        <div class="header-block">
+          <div class="kicker">Finance Breakdown</div>
+          <h1 class="headline">
+            Stock Market Mein<br />
+            <span class="hi">Paisa Banta</span> Kaise Hai?
+          </h1>
+        </div>
+
+        <svg class="mg-canvas" width="1080" height="1920" viewBox="0 0 1080 1920" fill="none">
+          <!-- Pulsing Radar Rings around 3D Tower -->
+          <circle id="s1-ring-1" cx="540" cy="1020" r="240" stroke="#38bdf8" stroke-width="4" stroke-dasharray="18 14" opacity="0.6" />
+          <circle id="s1-ring-2" cx="540" cy="1020" r="340" stroke="#facc15" stroke-width="3" stroke-dasharray="12 18" opacity="0.5" />
+
+          <!-- Animated Candlestick Chart Panel -->
+          <rect x="76" y="1210" width="928" height="350" rx="28" fill="rgba(6, 12, 28, 0.85)" stroke="rgba(56, 189, 248, 0.45)" stroke-width="2.5" />
+          <!-- Grid lines -->
+          <line x1="120" y1="1300" x2="960" y2="1300" stroke="rgba(148,163,184,0.18)" stroke-width="1.5" />
+          <line x1="120" y1="1390" x2="960" y2="1390" stroke="rgba(148,163,184,0.18)" stroke-width="1.5" />
+          <line x1="120" y1="1480" x2="960" y2="1480" stroke="rgba(148,163,184,0.18)" stroke-width="1.5" />
+
+          <!-- 7 Animated Candles -->
+          <g class="candle" id="c1">
+            <line x1="180" y1="1410" x2="180" y2="1510" stroke="#22c55e" stroke-width="5" />
+            <rect x="158" y="1435" width="44" height="55" rx="8" fill="#22c55e" />
+          </g>
+          <g class="candle" id="c2">
+            <line x1="300" y1="1380" x2="300" y2="1480" stroke="#fb7185" stroke-width="5" />
+            <rect x="278" y="1400" width="44" height="55" rx="8" fill="#fb7185" />
+          </g>
+          <g class="candle" id="c3">
+            <line x1="420" y1="1340" x2="420" y2="1450" stroke="#22c55e" stroke-width="5" />
+            <rect x="398" y="1360" width="44" height="65" rx="8" fill="#22c55e" />
+          </g>
+          <g class="candle" id="c4">
+            <line x1="540" y1="1300" x2="540" y2="1410" stroke="#22c55e" stroke-width="5" />
+            <rect x="518" y="1320" width="44" height="68" rx="8" fill="#22c55e" />
+          </g>
+          <g class="candle" id="c5">
+            <line x1="660" y1="1315" x2="660" y2="1400" stroke="#fb7185" stroke-width="5" />
+            <rect x="638" y="1335" width="44" height="44" rx="8" fill="#fb7185" />
+          </g>
+          <g class="candle" id="c6">
+            <line x1="780" y1="1260" x2="780" y2="1370" stroke="#22c55e" stroke-width="5" />
+            <rect x="758" y="1280" width="44" height="72" rx="8" fill="#22c55e" />
+          </g>
+          <g class="candle" id="c7">
+            <line x1="900" y1="1225" x2="900" y2="1320" stroke="#facc15" stroke-width="5" />
+            <rect x="878" y="1245" width="44" height="60" rx="8" fill="#facc15" />
+          </g>
+
+          <!-- Self-drawing price trend line -->
+          <path
+            id="s1-trend"
+            d="M 180 1460 L 300 1430 L 420 1385 L 540 1350 L 660 1360 L 780 1305 L 900 1260"
+            stroke="#38bdf8"
+            stroke-width="7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-dasharray="900"
+            stroke-dashoffset="900"
+          />
+        </svg>
+      </section>
+
+      <!-- SCENE 2: IPO & COMPANY EQUITY PIE + SHARE BLOCKS (6.5 - 14.5s) -->
+      <section class="scene-layer" id="scene-2">
+        <img class="scene-img" id="img-2" src="assets/scenes/stock2_ipo.jpg" alt="IPO Equity Blocks" />
+        <div class="scrim"></div>
+        <div class="header-block">
+          <div class="kicker">Step 01 · IPO &amp; Ownership</div>
+          <h2 class="headline">
+            1 Share = Company Ka<br />
+            <span class="hi">Chhota Sa Hissa</span>
+          </h2>
+        </div>
+
+        <svg class="mg-canvas" width="1080" height="1920" viewBox="0 0 1080 1920" fill="none">
+          <!-- Animated Donut Equity Chart -->
+          <circle cx="540" cy="700" r="185" fill="rgba(6, 12, 28, 0.85)" stroke="rgba(255,255,255,0.12)" stroke-width="32" />
+          <circle
+            id="ipo-arc-1"
+            cx="540"
+            cy="700"
+            r="185"
+            stroke="#38bdf8"
+            stroke-width="32"
+            stroke-linecap="round"
+            stroke-dasharray="1162"
+            stroke-dashoffset="1162"
+          />
+          <circle
+            id="ipo-arc-2"
+            cx="540"
+            cy="700"
+            r="185"
+            stroke="#facc15"
+            stroke-width="32"
+            stroke-linecap="round"
+            stroke-dasharray="465 1162"
+            stroke-dashoffset="465"
+          />
+          <text x="540" y="692" text-anchor="middle" fill="#facc15" font-size="48" font-weight="900">40% PUBLIC</text>
+          <text x="540" y="742" text-anchor="middle" fill="#38bdf8" font-size="28" font-weight="800">SHARES (IPO)</text>
+
+          <!-- Animated Cash -> Share Flow Diagram -->
+          <rect x="86" y="1290" width="270" height="135" rx="24" fill="rgba(6,12,28,0.88)" stroke="#22c55e" stroke-width="3" />
+          <text x="221" y="1352" text-anchor="middle" fill="#22c55e" font-size="30" font-weight="900">INVESTOR</text>
+          <text x="221" y="1392" text-anchor="middle" fill="#f8fafc" font-size="24" font-weight="700">₹ Invests Cash</text>
+
+          <rect x="724" y="1290" width="270" height="135" rx="24" fill="rgba(6,12,28,0.88)" stroke="#facc15" stroke-width="3" />
+          <text x="859" y="1352" text-anchor="middle" fill="#facc15" font-size="30" font-weight="900">COMPANY</text>
+          <text x="859" y="1392" text-anchor="middle" fill="#f8fafc" font-size="24" font-weight="700">Issues Equity</text>
+
+          <line x1="365" y1="1335" x2="715" y2="1335" stroke="#22c55e" stroke-width="5" stroke-dasharray="14 12" />
+          <line x1="715" y1="1385" x2="365" y2="1385" stroke="#facc15" stroke-width="5" stroke-dasharray="14 12" />
+          <circle id="flow-cash" cx="385" cy="1335" r="14" fill="#22c55e" />
+          <rect id="flow-share" x="675" y="1371" width="28" height="28" rx="6" fill="#facc15" />
+        </svg>
+      </section>
+
+      <!-- SCENE 3: SUPPLY & DEMAND EXCHANGE ENGINE (14.5 - 22.5s) -->
+      <section class="scene-layer" id="scene-3">
+        <img class="scene-img" id="img-3" src="assets/scenes/stock3_exchange.jpg" alt="Exchange Prism Core" />
+        <div class="scrim"></div>
+        <div class="header-block">
+          <div class="kicker">Step 02 · Supply &amp; Demand</div>
+          <h2 class="headline">
+            <span class="gr">Buyers Zyada</span> = Price Up<br />
+            <span class="hi">Sellers Zyada</span> = Price Down
+          </h2>
+        </div>
+
+        <!-- Animated Buy vs Sell Order Book Meters -->
+        <div class="glass-panel" id="order-panel" style="top: 1220px; left: 68px; right: 68px;">
+          <div class="meter-row">
+            <span style="color: #4ade80;">BUYERS DEMAND</span>
+            <span style="color: #4ade80;">78% ▲</span>
+          </div>
+          <div class="bar-track" style="margin-bottom: 24px;">
+            <div class="bar-fill-green" id="buy-bar"></div>
+          </div>
+          <div class="meter-row">
+            <span style="color: #fb7185;">SELLERS SUPPLY</span>
+            <span style="color: #fb7185;">22% ▼</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill-red" id="sell-bar"></div>
+          </div>
+        </div>
+
+        <!-- Flying order packets into crystal prism -->
+        <svg class="mg-canvas" width="1080" height="1920" viewBox="0 0 1080 1920" fill="none">
+          <circle id="buy-orb-1" cx="120" cy="830" r="18" fill="#22c55e" />
+          <circle id="buy-orb-2" cx="120" cy="950" r="14" fill="#4ade80" />
+          <circle id="sell-orb-1" cx="960" cy="830" r="18" fill="#fb7185" />
+          <circle id="sell-orb-2" cx="960" cy="950" r="14" fill="#f43f5e" />
+          <!-- Price arrow indicator -->
+          <g id="price-surge">
+            <polygon points="540,560 585,625 556,625 556,685 524,685 524,625 495,625" fill="#22c55e" />
+          </g>
+        </svg>
+      </section>
+
+      <!-- SCENE 4: COMPOUNDING EXPONENTIAL GRAPH (22.5 - 30.0s) -->
+      <section class="scene-layer" id="scene-4">
+        <img class="scene-img" id="img-4" src="assets/scenes/stock4_compounding.jpg" alt="Compounding Growth" />
+        <div class="scrim"></div>
+        <div class="header-block">
+          <div class="kicker">Step 03 · Long-Term Wealth</div>
+          <h2 class="headline">
+            <span class="hi">Compounding</span> Se Paisa<br />
+            <span class="gr">Kai Guna</span> Badhta Hai!
+          </h2>
+        </div>
+
+        <svg class="mg-canvas" width="1080" height="1920" viewBox="0 0 1080 1920" fill="none">
+          <!-- Animated Bar Columns -->
+          <rect id="g-bar-1" x="150" y="1280" width="90" height="220" rx="14" fill="rgba(56, 189, 248, 0.35)" stroke="#38bdf8" stroke-width="2" />
+          <rect id="g-bar-2" x="350" y="1160" width="90" height="340" rx="14" fill="rgba(45, 212, 191, 0.4)" stroke="#2dd4bf" stroke-width="2" />
+          <rect id="g-bar-3" x="550" y="990" width="90" height="510" rx="14" fill="rgba(34, 197, 94, 0.45)" stroke="#22c55e" stroke-width="2" />
+          <rect id="g-bar-4" x="750" y="740" width="90" height="760" rx="14" fill="rgba(250, 204, 21, 0.5)" stroke="#facc15" stroke-width="3" />
+
+          <!-- Exponential Curve Drawing -->
+          <path
+            id="exp-curve"
+            d="M 140 1320 Q 460 1240 620 960 T 860 660"
+            stroke="#facc15"
+            stroke-width="11"
+            stroke-linecap="round"
+            stroke-dasharray="1200"
+            stroke-dashoffset="1200"
+          />
+          <circle id="exp-dot" cx="140" cy="1320" r="22" fill="#facc15" />
+
+          <!-- Milestone labels -->
+          <text x="195" y="1555" text-anchor="middle" fill="#94a3b8" font-size="26" font-weight="800">YEAR 1</text>
+          <text x="395" y="1555" text-anchor="middle" fill="#94a3b8" font-size="26" font-weight="800">YEAR 3</text>
+          <text x="595" y="1555" text-anchor="middle" fill="#22c55e" font-size="26" font-weight="800">YEAR 5</text>
+          <text x="795" y="1555" text-anchor="middle" fill="#facc15" font-size="28" font-weight="900">YEAR 10</text>
+        </svg>
+
+        <div class="stat-badge" id="roi-badge" style="top: 560px; left: 110px;">+340% GROWTH ▲</div>
+      </section>
+
+      <!-- Synced Hinglish Captions -->
       <div class="caption-stage">
-        <div class="caption-line" id="cap-1">Bina kisi wire ke aapka phone <span class="em">4K video</span> kaise chalata hai?</div>
-        <div class="caption-line" id="cap-2">Chaliye dekhte hain <span class="em">Wi-Fi</span> sach mein kaam kaise karta hai!</div>
-        <div class="caption-line" id="cap-3">Router fiber ke <span class="em">0 aur 1</span> ko RF chip se radio waves me badalta hai.</div>
-        <div class="caption-line" id="cap-4">Ye <span class="em">2.4 aur 5 GHz</span> waves hawa me tezi se travel karti hain.</div>
-        <div class="caption-line" id="cap-5"><span class="em">QAM modulation</span> ek wave par karodon bits pack karke deewar paar karta hai!</div>
-        <div class="caption-line" id="cap-6">Phone ka <span class="em">internal antenna</span> in waves ko pakadta hai...</div>
-        <div class="caption-line" id="cap-7">Aur processor milliseconds me wapas <span class="em">video frames</span> bana deta hai!</div>
-        <div class="caption-line" id="cap-8">Fiber se phone tak poora magic — aise hi breakdowns ke liye <span class="em">Follow</span> karein!</div>
+        <div class="caption-line" id="cap-1"><span class="em">Stock Market</span> mein aakhir paisa banta kaise hai?</div>
+        <div class="caption-line" id="cap-2">Chaliye isse <span class="up">30 seconds</span> mein samajhte hain!</div>
+        <div class="caption-line" id="cap-3">Jab company <span class="em">IPO</span> laati hai, toh woh apne shares baant deti hai.</div>
+        <div class="caption-line" id="cap-4">Ek share kharidne par aap company ke <span class="up">chhote maalik</span> ban jaate hain!</div>
+        <div class="caption-line" id="cap-5">Exchange par <span class="up">Buyers zyada</span> hon toh price upar jaata hai...</div>
+        <div class="caption-line" id="cap-6">Aur <span class="em">Sellers zyada</span> hon toh price neeche aata hai!</div>
+        <div class="caption-line" id="cap-7">Company ka profit badhne par <span class="up">Compounding</span> ka jaadu chalta hai.</div>
+        <div class="caption-line" id="cap-8">Aise hi animated explainers ke liye <span class="em">Follow</span> karein!</div>
       </div>
 
       <div class="progress-wrap">
@@ -327,59 +541,71 @@
     <script>
       const tl = gsap.timeline({ paused: true });
 
+      // Global Progress & Ticker Tape Motion
       tl.fromTo("#progress-bar", { scaleX: 0 }, { scaleX: 1, duration: 30, ease: "none" }, 0);
-      tl.fromTo("#channel-badge", { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0);
-      tl.fromTo("#chapter-tag", { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.1);
+      tl.fromTo("#ticker-track", { x: 0 }, { x: -1150, duration: 30, ease: "none" }, 0);
+      tl.fromTo("#brand-pill", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0);
+      tl.fromTo("#topic-pill", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.1);
 
-      // Scene 1: 0s -> 5.5s (3D camera zoom in)
-      tl.fromTo("#scene-1", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 0);
-      tl.fromTo("#img-1", { scale: 1.0, y: 12 }, { scale: 1.1, y: -18, duration: 5.5, ease: "none" }, 0);
-      tl.fromTo("#s1-pin-1", { opacity: 0, x: -35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 0.5);
-      tl.fromTo("#s1-pin-2", { opacity: 0, x: 35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 1.2);
-      tl.fromTo("#s1-pin-3", { opacity: 0, x: -35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 1.9);
-      tl.to("#scene-1", { opacity: 0, duration: 0.45 }, 5.15);
+      // SCENE 1 (0 - 6.5s)
+      tl.fromTo("#scene-1", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0);
+      tl.fromTo("#img-1", { scale: 1.0, y: 12 }, { scale: 1.1, y: -18, duration: 6.5, ease: "none" }, 0);
+      tl.fromTo("#s1-ring-1", { rotation: 0, transformOrigin: "540px 1020px" }, { rotation: 360, duration: 6.5, ease: "none" }, 0);
+      tl.fromTo("#s1-ring-2", { rotation: 0, transformOrigin: "540px 1020px" }, { rotation: -240, duration: 6.5, ease: "none" }, 0);
+      tl.fromTo(
+        ["#c1", "#c2", "#c3", "#c4", "#c5", "#c6", "#c7"],
+        { scaleY: 0, opacity: 0, transformOrigin: "center bottom" },
+        { scaleY: 1, opacity: 1, stagger: 0.28, duration: 0.45, ease: "back.out(1.7)" },
+        0.5
+      );
+      tl.fromTo("#s1-trend", { strokeDashoffset: 900 }, { strokeDashoffset: 0, duration: 2.2, ease: "power2.out" }, 1.1);
+      tl.to("#scene-1", { opacity: 0, duration: 0.45 }, 6.1);
 
-      // Scene 2: 5.5s -> 12.0s (Router cutaway zoom)
-      tl.fromTo("#scene-2", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 5.3);
-      tl.fromTo("#img-2", { scale: 1.08, x: -12 }, { scale: 1.0, x: 14, duration: 6.7, ease: "none" }, 5.3);
-      tl.fromTo("#s2-pin-3", { opacity: 0, x: 35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 5.9);
-      tl.fromTo("#s2-pin-2", { opacity: 0, x: -35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 6.7);
-      tl.fromTo("#s2-pin-1", { opacity: 0, x: 35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 7.6);
-      tl.to("#scene-2", { opacity: 0, duration: 0.45 }, 11.65);
+      // SCENE 2 (6.5 - 14.5s)
+      tl.fromTo("#scene-2", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 6.25);
+      tl.fromTo("#img-2", { scale: 1.08, x: -12 }, { scale: 1.0, x: 14, duration: 8.2, ease: "none" }, 6.25);
+      tl.fromTo("#ipo-arc-1", { strokeDashoffset: 1162, rotation: -90, transformOrigin: "540px 700px" }, { strokeDashoffset: 0, duration: 1.6, ease: "power3.out" }, 6.8);
+      tl.fromTo("#ipo-arc-2", { strokeDashoffset: 465, rotation: -90, transformOrigin: "540px 700px" }, { strokeDashoffset: 0, duration: 1.4, ease: "power3.out" }, 7.5);
+      tl.fromTo("#flow-cash", { x: 0 }, { x: 310, duration: 1.2, repeat: 4, ease: "power1.inOut" }, 7.0);
+      tl.fromTo("#flow-share", { x: 0 }, { x: -310, duration: 1.2, repeat: 4, ease: "power1.inOut" }, 7.6);
+      tl.to("#scene-2", { opacity: 0, duration: 0.45 }, 14.1);
 
-      // Scene 3: 12.0s -> 19.0s (QAM waves pan)
-      tl.fromTo("#scene-3", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 11.8);
-      tl.fromTo("#img-3", { scale: 1.02, x: 18 }, { scale: 1.12, x: -18, duration: 7.2, ease: "none" }, 11.8);
-      tl.fromTo("#s3-pin-1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 12.4);
-      tl.fromTo("#s3-pin-2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 13.4);
-      tl.fromTo("#s3-pin-3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 14.5);
-      tl.to("#scene-3", { opacity: 0, duration: 0.45 }, 18.65);
+      // SCENE 3 (14.5 - 22.5s)
+      tl.fromTo("#scene-3", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 14.25);
+      tl.fromTo("#img-3", { scale: 1.02, x: 16 }, { scale: 1.12, x: -16, duration: 8.2, ease: "none" }, 14.25);
+      tl.fromTo("#order-panel", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 14.6);
+      tl.fromTo("#buy-bar", { scaleX: 0.1 }, { scaleX: 0.78, duration: 1.8, ease: "power2.out" }, 15.0);
+      tl.fromTo("#sell-bar", { scaleX: 0.6 }, { scaleX: 0.22, duration: 1.8, ease: "power2.out" }, 15.0);
+      tl.fromTo("#buy-orb-1", { x: 0, y: 0, opacity: 1 }, { x: 400, y: 120, opacity: 0, duration: 1.1, repeat: 5, ease: "power2.in" }, 14.8);
+      tl.fromTo("#buy-orb-2", { x: 0, y: 0, opacity: 1 }, { x: 400, y: 20, opacity: 0, duration: 1.1, repeat: 5, ease: "power2.in" }, 15.2);
+      tl.fromTo("#sell-orb-1", { x: 0, y: 0, opacity: 1 }, { x: -400, y: 120, opacity: 0, duration: 1.1, repeat: 5, ease: "power2.in" }, 14.9);
+      tl.fromTo("#sell-orb-2", { x: 0, y: 0, opacity: 1 }, { x: -400, y: 20, opacity: 0, duration: 1.1, repeat: 5, ease: "power2.in" }, 15.4);
+      tl.fromTo("#price-surge", { y: 30, opacity: 0 }, { y: -22, opacity: 1, duration: 0.8, repeat: 4, yoyo: true, ease: "power1.inOut" }, 15.4);
+      tl.to("#scene-3", { opacity: 0, duration: 0.45 }, 22.1);
 
-      // Scene 4: 19.0s -> 25.5s (Exploded phone vertical tilt)
-      tl.fromTo("#scene-4", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 18.8);
-      tl.fromTo("#img-4", { scale: 1.1, y: -16 }, { scale: 1.0, y: 18, duration: 6.7, ease: "none" }, 18.8);
-      tl.fromTo("#s4-pin-1", { opacity: 0, x: -35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 19.4);
-      tl.fromTo("#s4-pin-2", { opacity: 0, x: 35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 20.4);
-      tl.fromTo("#s4-pin-3", { opacity: 0, x: -35 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" }, 21.4);
-      tl.to("#scene-4", { opacity: 0, duration: 0.45 }, 25.15);
+      // SCENE 4 (22.5 - 30.0s)
+      tl.fromTo("#scene-4", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 22.25);
+      tl.fromTo("#img-4", { scale: 1.1, y: 16 }, { scale: 1.0, y: 0, duration: 7.7, ease: "power1.out" }, 22.25);
+      tl.fromTo(
+        ["#g-bar-1", "#g-bar-2", "#g-bar-3", "#g-bar-4"],
+        { scaleY: 0, opacity: 0, transformOrigin: "center bottom" },
+        { scaleY: 1, opacity: 1, stagger: 0.35, duration: 0.6, ease: "power3.out" },
+        22.7
+      );
+      tl.fromTo("#exp-curve", { strokeDashoffset: 1200 }, { strokeDashoffset: 0, duration: 2.5, ease: "power2.inOut" }, 23.2);
+      tl.fromTo("#exp-dot", { x: 0, y: 0, scale: 0.6 }, { x: 720, y: -660, scale: 1.2, duration: 2.5, ease: "power2.inOut" }, 23.2);
+      tl.fromTo("#roi-badge", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(2)" }, 25.0);
 
-      // Scene 5: 25.5s -> 30.0s (Diorama zoom out)
-      tl.fromTo("#scene-5", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 25.3);
-      tl.fromTo("#img-5", { scale: 1.1, y: 16 }, { scale: 1.0, y: 0, duration: 4.7, ease: "power1.out" }, 25.3);
-      tl.fromTo("#s5-pin-3", { opacity: 0, x: -35 }, { opacity: 1, x: 0, duration: 0.4, ease: "back.out(1.6)" }, 25.8);
-      tl.fromTo("#s5-pin-2", { opacity: 0, x: 35 }, { opacity: 1, x: 0, duration: 0.4, ease: "back.out(1.6)" }, 26.4);
-      tl.fromTo("#s5-pin-1", { opacity: 0, x: -35 }, { opacity: 1, x: 0, duration: 0.4, ease: "back.out(1.6)" }, 27.0);
-
-      // Synced Hinglish captions
+      // Synced Hinglish Captions
       const caps = [
-        ["#cap-1", 0.1, 2.7],
-        ["#cap-2", 2.8, 5.4],
-        ["#cap-3", 5.5, 8.7],
-        ["#cap-4", 8.8, 11.9],
-        ["#cap-5", 12.0, 18.8],
-        ["#cap-6", 18.9, 22.1],
-        ["#cap-7", 22.2, 25.4],
-        ["#cap-8", 25.5, 29.8]
+        ["#cap-1", 0.1, 3.0],
+        ["#cap-2", 3.1, 6.2],
+        ["#cap-3", 6.3, 10.2],
+        ["#cap-4", 10.3, 14.2],
+        ["#cap-5", 14.3, 18.2],
+        ["#cap-6", 18.3, 22.2],
+        ["#cap-7", 22.3, 26.2],
+        ["#cap-8", 26.3, 29.8]
       ];
       caps.forEach(([sel, start, end]) => {
         tl.fromTo(sel, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, start);
