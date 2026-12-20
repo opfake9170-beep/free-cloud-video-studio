@@ -200,25 +200,35 @@ def main() -> None:
     final_wav = assets_dir / "horror_mix.wav"
     lipsync_js = assets_dir / "lipsync.js"
 
-    # 1. Generate deep Hindi horror TTS parts
+    # 1. Generate Hindi TTS base with crisp natural cadence
     for text, mp3_path in ((PART1_TEXT, p1_mp3), (PART2_TEXT, p2_mp3)):
         run([
             "edge-tts",
             "--voice", "hi-IN-MadhurNeural",
-            "--pitch=-16Hz",
-            "--rate=+6%",
+            "--pitch=-4Hz",
+            "--rate=+12%",
             "--text", text,
             "--write-media", str(mp3_path),
         ])
 
-    # 2. Apply dark studio horror EQ + room reverb + compressor to both voice parts
+    # 2. Formant + pitch shift (0.84x vocal tract) + dark horror chest/room sculpting
+    #    atempo=1.13 keeps exact 16.18s + 10.77s alignment with index.html timeline
     voice_filter = (
         "aresample=44100,"
-        "equalizer=f=110:t=q:w=1.2:g=4.5,"
-        "equalizer=f=3200:t=q:w=1.4:g=2.5,"
-        "aecho=0.8:0.88:36:0.16,"
-        "acompressor=threshold=-18dB:ratio=3:attack=10:release=120,"
-        "volume=1.15"
+        "asetrate=44100*0.84,"
+        "aresample=44100,"
+        "atempo=1.13,"
+        "highpass=f=70,"
+        "equalizer=f=125:t=q:w=1.1:g=5.5,"
+        "equalizer=f=420:t=q:w=1.3:g=-3.2,"
+        "equalizer=f=2900:t=q:w=1.3:g=3.4,"
+        "equalizer=f=5600:t=q:w=1.5:g=2.0,"
+        "asplit=2[vmain][vwet];"
+        "[vwet]highpass=f=1600,aecho=0.75:0.82:24|48:0.24|0.15,volume=0.22[wout];"
+        "[vmain][wout]amix=inputs=2:duration=first:normalize=0,"
+        "aecho=0.8:0.88:34:0.14,"
+        "acompressor=threshold=-18dB:ratio=3.2:attack=8:release=110,"
+        "volume=1.22"
     )
     run(["ffmpeg", "-y", "-i", str(p1_mp3), "-af", voice_filter, "-ac", "1", "-ar", "44100", str(p1_wav)])
     run(["ffmpeg", "-y", "-i", str(p2_mp3), "-af", voice_filter, "-ac", "1", "-ar", "44100", str(p2_wav)])
