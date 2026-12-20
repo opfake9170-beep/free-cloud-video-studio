@@ -31,7 +31,7 @@ jobs:
           cd /tmp/LivePortrait
           pip install --upgrade pip
           pip install torch==2.3.1 torchvision==0.18.1 --index-url https://download.pytorch.org/whl/cpu
-          pip install onnxruntime==1.18.0 "huggingface_hub[cli]"
+          pip install onnxruntime==1.18.0 "huggingface_hub[cli]" requests easydict einops
           grep -v "onnxruntime" requirements_base.txt | grep -v "gradio" > /tmp/lp_reqs.txt
           pip install -r /tmp/lp_reqs.txt
 
