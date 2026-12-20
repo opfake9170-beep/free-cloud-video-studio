@@ -201,18 +201,14 @@ def make_bumper_and_watermark(bumper_png: Path, wm_png: Path) -> None:
     wm.save(wm_png)
 
 
-def trim_pkl(src_pkl: Path, dst_pkl: Path, max_frames: int) -> Path:
-    with open(src_pkl, "rb") as f:
-        dct = pickle.load(f)
-    n = min(int(dct.get("n_frames", max_frames)), max_frames)
-    dct["n_frames"] = n
-    for k, v in list(dct.items()):
-        if isinstance(v, list) and len(v) > n:
-            dct[k] = v[:n]
-    with open(dst_pkl, "wb") as f:
-        pickle.dump(dct, f)
-    print(f"Trimmed {src_pkl.name} -> {dst_pkl.name} ({n} frames)")
-    return dst_pkl
+def trim_driving_mp4(src_mp4: Path, dst_mp4: Path, max_sec: float = 2.6) -> Path:
+    run([
+        "ffmpeg", "-y", "-i", str(src_mp4),
+        "-t", f"{max_sec:.2f}", "-an",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p",
+        str(dst_mp4),
+    ])
+    return dst_mp4
 
 
 def init_liveportrait(lp_dir: Path):
@@ -225,6 +221,9 @@ def init_liveportrait(lp_dir: Path):
     inf_cfg = InferenceConfig(
         flag_force_cpu=True,
         flag_use_half_precision=False,
+        flag_crop_driving_video=True,
+        driving_option="expression-friendly",
+        driving_multiplier=1.15,
         source_max_dim=1280,
     )
     crop_cfg = CropConfig(
@@ -235,15 +234,19 @@ def init_liveportrait(lp_dir: Path):
     return pipeline, ArgumentConfig
 
 
-def run_liveportrait(pipeline, ArgumentConfig, src_img: Path, drv_pkl: Path, out_mp4: Path) -> bool:
+def run_liveportrait(pipeline, ArgumentConfig, src_img: Path, drv_mp4: Path, out_mp4: Path) -> bool:
+    import traceback
     out_dir = out_mp4.parent / f"lp_{out_mp4.stem}"
     out_dir.mkdir(parents=True, exist_ok=True)
     args = ArgumentConfig(
         source=str(src_img),
-        driving=str(drv_pkl),
+        driving=str(drv_mp4),
         output_dir=str(out_dir),
         flag_force_cpu=True,
         flag_use_half_precision=False,
+        flag_crop_driving_video=True,
+        driving_option="expression-friendly",
+        driving_multiplier=1.15,
         source_max_dim=1280,
         det_thresh=0.06,
     )
@@ -255,6 +258,7 @@ def run_liveportrait(pipeline, ArgumentConfig, src_img: Path, drv_pkl: Path, out
             return True
     except Exception as exc:
         print(f"LivePortrait failed for {src_img.name} ({exc}); falling back to Ken Burns.", flush=True)
+        traceback.print_exc()
     return False
 
 
@@ -328,12 +332,12 @@ def main() -> None:
     make_warning_png(warn_png)
     make_bumper_and_watermark(bumper_png, wm_png)
 
-    # 4. Trim LivePortrait .pkl driving motion templates (~65 frames each -> ~3.3s at 1.28x slow)
+    # 4. Trim LivePortrait driving MP4 videos to ~2.6s each for fast CPU animation
     drv_dir = lp_dir / "assets" / "examples" / "driving"
-    pkl_talk = trim_pkl(drv_dir / "talking.pkl", work_dir / "drv_talk_65.pkl", 65)
-    pkl_panic = trim_pkl(drv_dir / "aggrieved.pkl", work_dir / "drv_panic_65.pkl", 65)
-    pkl_shake = trim_pkl(drv_dir / "shake_face.pkl", work_dir / "drv_shake_70.pkl", 70)
-    pkl_scare = trim_pkl(drv_dir / "open_lip.pkl", work_dir / "drv_scare_60.pkl", 60)
+    drv_talk = trim_driving_mp4(drv_dir / "d0.mp4", work_dir / "drv_d0.mp4", 2.6)
+    drv_panic = trim_driving_mp4(drv_dir / "d10.mp4", work_dir / "drv_d10.mp4", 2.6)
+    drv_shake = trim_driving_mp4(drv_dir / "d13.mp4", work_dir / "drv_d13.mp4", 2.8)
+    drv_scare = trim_driving_mp4(drv_dir / "d18.mp4", work_dir / "drv_d18.mp4", 2.5)
 
     # 5. Load LivePortrait once and run neural character animation on painted characters
     pipeline, ArgumentConfig = init_liveportrait(lp_dir)
@@ -342,10 +346,10 @@ def main() -> None:
     lp_elder = work_dir / "lp_elder.mp4"
     lp_daayan = work_dir / "lp_daayan.mp4"
 
-    ok_rohan = run_liveportrait(pipeline, ArgumentConfig, rohan_cabin_png, pkl_talk, lp_rohan)
-    ok_hiker = run_liveportrait(pipeline, ArgumentConfig, scenes_dir / "flash_traveler.jpg", pkl_panic, lp_hiker)
-    ok_elder = run_liveportrait(pipeline, ArgumentConfig, scenes_dir / "scene_elder_warn.jpg", pkl_shake, lp_elder)
-    ok_daayan = run_liveportrait(pipeline, ArgumentConfig, scenes_dir / "flash_entity.jpg", pkl_scare, lp_daayan)
+    ok_rohan = run_liveportrait(pipeline, ArgumentConfig, rohan_cabin_png, drv_talk, lp_rohan)
+    ok_hiker = run_liveportrait(pipeline, ArgumentConfig, scenes_dir / "flash_traveler.jpg", drv_panic, lp_hiker)
+    ok_elder = run_liveportrait(pipeline, ArgumentConfig, scenes_dir / "scene_elder_warn.jpg", drv_shake, lp_elder)
+    ok_daayan = run_liveportrait(pipeline, ArgumentConfig, scenes_dir / "flash_entity.jpg", drv_scare, lp_daayan)
 
     # 6. Build exact 30.2s Scary Pumpkin multi-shot sequence
     s1 = work_dir / "s1_warn.mp4"
