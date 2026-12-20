@@ -1,1 +1,1 @@
-window.LIPSYNC_OPEN = [];
+window.LIPSYNC_FRAMES = [];

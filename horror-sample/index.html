@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1920, height=1080" />
-    <title>Raat Ka Saaya — 30s Horror Sample</title>
+    <title>Raat Ka Saaya — 30s Animated Horror Sample</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -18,7 +18,6 @@
         --blood: #dc2626;
         --crimson: #ef4444;
         --ink: #f8fafc;
-        --muted: #cbd5e1;
       }
 
       * {
@@ -54,19 +53,18 @@
 
       .full-img {
         position: absolute;
-        inset: -3%;
-        width: 106%;
-        height: 106%;
+        inset: -4%;
+        width: 108%;
+        height: 108%;
         object-fit: cover;
         transform-origin: center center;
       }
 
-      /* Dark atmospheric left-side gradient so Arav stands out cleanly */
       .intro-scrim {
         position: absolute;
         inset: 0;
         background:
-          linear-gradient(90deg, rgba(4, 5, 12, 0.88) 0%, rgba(4, 5, 12, 0.62) 34%, rgba(4, 5, 12, 0.12) 68%, rgba(4, 5, 12, 0.45) 100%),
+          linear-gradient(90deg, rgba(4, 5, 12, 0.88) 0%, rgba(4, 5, 12, 0.6) 35%, rgba(4, 5, 12, 0.12) 68%, rgba(4, 5, 12, 0.45) 100%),
           linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, transparent 25%, transparent 72%, rgba(0, 0, 0, 0.9) 100%);
         pointer-events: none;
       }
@@ -80,11 +78,24 @@
         pointer-events: none;
       }
 
+      /* Animated Flying Forest Moth (Scene 1) */
+      #moth-wrap {
+        position: absolute;
+        right: 120px;
+        top: 260px;
+        width: 110px;
+        height: 90px;
+        opacity: 0;
+        z-index: 11;
+        pointer-events: none;
+        filter: drop-shadow(0 0 12px rgba(147, 197, 253, 0.5));
+      }
+
       /* Circular magnifying horror lens (Khooni Monday style) */
       #entity-lens-wrap {
         position: absolute;
         right: 95px;
-        top: 90px;
+        top: 86px;
         width: 780px;
         height: 780px;
         border-radius: 50%;
@@ -92,8 +103,8 @@
         border: 14px solid #334155;
         box-shadow:
           0 0 0 6px #0f172a,
-          0 0 70px rgba(220, 38, 38, 0.55),
-          inset 0 0 80px rgba(0, 0, 0, 0.85);
+          0 0 75px rgba(220, 38, 38, 0.6),
+          inset 0 0 85px rgba(0, 0, 0, 0.85);
         opacity: 0;
         transform-origin: center center;
         z-index: 12;
@@ -107,6 +118,16 @@
         left: -24%;
         object-fit: cover;
         object-position: 82% 24%;
+        transform-origin: 72% 28%;
+      }
+
+      #entity-aura {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 66% 32%, rgba(239, 68, 68, 0.35), transparent 46%);
+        mix-blend-mode: screen;
+        opacity: 0;
+        pointer-events: none;
       }
 
       .lens-glare {
@@ -116,13 +137,13 @@
         pointer-events: none;
       }
 
-      /* Host Arav Canvas */
+      /* Host Arav Split-Rig Canvas */
       #host-wrap {
         position: absolute;
-        left: -10px;
-        bottom: -26px;
-        width: 860px;
-        height: 860px;
+        left: -14px;
+        bottom: -24px;
+        width: 880px;
+        height: 880px;
         z-index: 20;
         pointer-events: none;
         transform-origin: bottom center;
@@ -131,7 +152,7 @@
       #host-canvas {
         width: 100%;
         height: 100%;
-        filter: drop-shadow(0 0 26px rgba(148, 197, 255, 0.34)) drop-shadow(0 16px 34px rgba(0, 0, 0, 0.92));
+        filter: drop-shadow(0 0 26px rgba(148, 197, 255, 0.36)) drop-shadow(0 16px 34px rgba(0, 0, 0, 0.92));
       }
 
       /* Subscribe + Bell CTA Pill */
@@ -213,7 +234,7 @@
         transform-origin: top center;
       }
 
-      /* Deterministic Horror Particles / Mist Canvas */
+      /* Deterministic Mist & Ember FX */
       #fx-canvas {
         position: absolute;
         inset: 0;
@@ -271,7 +292,7 @@
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
       }
 
-      /* Top-Right Channel Watermark (Story Scenes) */
+      /* Top-Right Channel Watermark */
       #watermark {
         position: absolute;
         top: 38px;
@@ -301,7 +322,6 @@
         text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
       }
 
-      /* Location Tag */
       #loc-badge {
         position: absolute;
         top: 48px;
@@ -318,17 +338,24 @@
         z-index: 34;
       }
 
-      /* Red Ritual Rune Pulse Overlay */
+      #elder-lantern {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 18% 58%, rgba(251, 146, 60, 0.22), transparent 36%);
+        mix-blend-mode: screen;
+        opacity: 0.4;
+        pointer-events: none;
+      }
+
       #ritual-glow {
         position: absolute;
         inset: 0;
-        background: radial-gradient(circle at 50% 58%, rgba(239, 68, 68, 0.36), transparent 55%);
+        background: radial-gradient(circle at 50% 58%, rgba(239, 68, 68, 0.42), transparent 55%);
         mix-blend-mode: screen;
         opacity: 0;
         pointer-events: none;
       }
 
-      /* Flash / Lightning overlay */
       #flash-fx {
         position: absolute;
         inset: 0;
@@ -347,7 +374,6 @@
         pointer-events: none;
       }
 
-      /* Clean Cinematic Hindi Subtitles */
       .subtitle-wrap {
         position: absolute;
         left: 160px;
@@ -381,7 +407,6 @@
         color: #f87171;
       }
 
-      /* Letterbox bars for cinematic horror feel */
       .bar-top,
       .bar-bot {
         position: absolute;
@@ -394,7 +419,6 @@
       .bar-top { top: 0; }
       .bar-bot { bottom: 0; }
 
-      /* Final blackout */
       #blackout {
         position: absolute;
         inset: 0;
@@ -420,25 +444,37 @@
         <div class="intro-scrim"></div>
       </div>
 
-      <!-- INTRO FLASHBACK 1: Terrified Traveler -->
+      <!-- INTRO FLASHBACK 1: Terrified Traveler + Animated Moth -->
       <div class="layer" id="layer-traveler">
         <img class="full-img" id="img-traveler" src="assets/scenes/flash_traveler.jpg" alt="Scared Traveler" />
         <div class="intro-scrim"></div>
+        <div id="moth-wrap">
+          <svg viewBox="0 0 120 90" width="110" height="90">
+            <g id="moth-wings" transform-origin="60 45">
+              <path d="M58 42 C32 10, 4 18, 12 46 C18 66, 42 64, 58 50 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="2" />
+              <path d="M62 42 C88 10, 116 18, 108 46 C102 66, 78 64, 62 50 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="2" />
+              <circle cx="32" cy="38" r="5" fill="#f87171" opacity="0.7" />
+              <circle cx="88" cy="38" r="5" fill="#f87171" opacity="0.7" />
+            </g>
+            <ellipse cx="60" cy="46" rx="5" ry="18" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.5" />
+          </svg>
+        </div>
       </div>
 
-      <!-- INTRO FLASHBACK 2: Dark fog BG + Circular Lens Kaali Daayan -->
+      <!-- INTRO FLASHBACK 2: Kaali Daayan Circular Lens -->
       <div class="layer" id="layer-entity-bg">
         <img class="full-img" id="img-entity-full" src="assets/scenes/flash_entity.jpg" alt="Kaali Daayan BG" style="filter: blur(8px) brightness(0.45);" />
         <div class="intro-scrim"></div>
       </div>
       <div id="entity-lens-wrap">
         <img id="entity-lens-img" src="assets/scenes/flash_entity.jpg" alt="Kaali Daayan Reveal" />
+        <div id="entity-aura"></div>
         <div class="lens-glare"></div>
       </div>
 
-      <!-- HOST ARAV (Chroma-Keyed Animated Canvas) -->
+      <!-- HOST ARAV (Multi-Pose Split Head/Torso Puppet Rig) -->
       <div id="host-wrap">
-        <canvas id="host-canvas" width="860" height="860"></canvas>
+        <canvas id="host-canvas" width="880" height="880"></canvas>
       </div>
 
       <!-- SUBSCRIBE + BELL CTA -->
@@ -474,6 +510,7 @@
       <!-- STORY SCENE 2: Village Elder Warning -->
       <div class="layer" id="layer-elder">
         <img class="full-img" id="img-elder" src="assets/scenes/scene_elder_warn.jpg" alt="Village Elder" />
+        <div id="elder-lantern"></div>
         <div class="story-scrim"></div>
       </div>
 
@@ -494,7 +531,6 @@
       </div>
       <div id="loc-badge">उत्तराखंड घाटी • 2019</div>
 
-      <!-- Flash & Blackout Layers -->
       <div id="red-flash-fx"></div>
       <div id="flash-fx"></div>
       <div id="blackout"></div>
@@ -513,7 +549,6 @@
       <div class="bar-top"></div>
       <div class="bar-bot"></div>
 
-      <!-- Mixed Horror Voiceover + BGM + SFX -->
       <audio
         id="voiceover"
         src="assets/horror_mix.wav"
@@ -524,28 +559,30 @@
 
     <script>
       // =========================================================
-      // 1. CHROMA-KEYED HOST CHARACTER ENGINE (Lip-Sync + Blink)
+      // 1. MULTI-PART 2D HOST PUPPET RIG (Rhubarb Lip-Sync + Split Head/Torso + Warning Hand)
       // =========================================================
       const hostCanvas = document.getElementById("host-canvas");
       const hostCtx = hostCanvas.getContext("2d");
+      const SZ = 880;
+      const NECK_Y = 530; // split torso vs head below chin/jaw
 
       const hostSources = {
         closed: "assets/scenes/host_closed.jpg",
         open: "assets/scenes/host_open.jpg",
+        wide: "assets/scenes/host_wide.jpg",
         blink: "assets/scenes/host_blink.jpg",
+        warn: "assets/scenes/host_warn.jpg",
       };
       const keyedBuffers = {};
       const rawImgs = {};
 
       function keyGreenToCanvas(img) {
-        const w = 860;
-        const h = 860;
         const off = document.createElement("canvas");
-        off.width = w;
-        off.height = h;
+        off.width = SZ;
+        off.height = SZ;
         const ctx = off.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
-        const frame = ctx.getImageData(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, SZ, SZ);
+        const frame = ctx.getImageData(0, 0, SZ, SZ);
         const d = frame.data;
 
         for (let i = 0; i < d.length; i += 4) {
@@ -558,7 +595,6 @@
           if (greenDiff > 52 && g > 95) {
             d[i + 3] = 0;
           } else if (greenDiff > 16 && g > 75) {
-            // Smooth edge feather + spill suppression
             const alpha = 1 - (greenDiff - 16) / 36;
             d[i + 3] = Math.max(0, Math.min(255, Math.round(alpha * 255)));
             d[i + 1] = Math.min(g, maxRB + 6);
@@ -568,10 +604,20 @@
         return off;
       }
 
+      function ensureKeyed(key) {
+        if (keyedBuffers[key]) return keyedBuffers[key];
+        const im = rawImgs[key];
+        if (im && im.complete && im.naturalWidth > 0) {
+          keyedBuffers[key] = keyGreenToCanvas(im);
+          return keyedBuffers[key];
+        }
+        return null;
+      }
+
       Object.entries(hostSources).forEach(([key, src]) => {
         const im = new Image();
         im.onload = () => {
-          keyedBuffers[key] = keyGreenToCanvas(im);
+          ensureKeyed(key);
           if (key === "closed") drawHostAtTime(0);
         };
         im.src = src;
@@ -583,46 +629,86 @@
         return blinkTimes.some((bt) => t >= bt && t <= bt + 0.15);
       }
 
-      function isMouthOpenAt(t) {
-        if (t > 16.25) return false;
-        const arr = window.LIPSYNC_OPEN || [];
+      function isWarnGestureAt(t) {
+        return (t >= 5.55 && t <= 11.45) || (t >= 12.55 && t <= 15.95);
+      }
+
+      function getMouthLevelAt(t) {
+        if (t > 16.25) return 0;
+        const arr = window.LIPSYNC_FRAMES || [];
         if (arr.length > 0) {
           const idx = Math.max(0, Math.min(arr.length - 1, Math.floor(t * 30)));
-          return arr[idx] === 1;
+          return arr[idx];
         }
-        // Fallback cadence if previewed standalone without build_horror_audio.py
-        if (t < 0.15 || t > 16.1) return false;
-        return Math.sin(t * 21.5) > -0.15;
+        if (t < 0.15 || t > 16.0) return 0;
+        const s = Math.sin(t * 22.0);
+        return s > 0.45 ? 2 : (s > -0.2 ? 1 : 0);
       }
 
       function drawHostAtTime(t) {
-        let state = "closed";
-        if (isBlinkingAt(t)) {
-          state = "blink";
-        } else if (isMouthOpenAt(t)) {
-          state = "open";
-        }
-        let buf = keyedBuffers[state] || keyedBuffers.closed;
-        if (!buf && rawImgs[state] && rawImgs[state].complete) {
-          keyedBuffers[state] = keyGreenToCanvas(rawImgs[state]);
-          buf = keyedBuffers[state];
-        }
-        if (!buf) return;
+        const warnMode = isWarnGestureAt(t);
+        const blink = isBlinkingAt(t);
+        const mouthLvl = getMouthLevelAt(t);
 
-        hostCtx.clearRect(0, 0, 860, 860);
-        // Subtle breathing + speaking micro-nod
-        const breathY = Math.sin(t * 2.1) * 3.5;
-        const speakJitter = state === "open" ? Math.sin(t * 28.0) * 1.4 : 0;
-        hostCtx.drawImage(buf, 0, breathY + speakJitter, 860, 860);
+        const torsoKey = warnMode ? "warn" : "closed";
+        let headKey = "closed";
+        if (blink) {
+          headKey = "blink";
+        } else if (mouthLvl === 2) {
+          headKey = "wide";
+        } else if (mouthLvl === 1) {
+          headKey = "open";
+        } else if (warnMode && mouthLvl === 0) {
+          headKey = "closed";
+        }
+
+        const torsoBuf = ensureKeyed(torsoKey) || ensureKeyed("closed");
+        const headBuf = ensureKeyed(headKey) || ensureKeyed("closed");
+        if (!torsoBuf || !headBuf) return;
+
+        hostCtx.clearRect(0, 0, SZ, SZ);
+
+        // 1. Torso + Raised Warning Arm (clip out static head box x:270..615, y:0..522 so rotated head never double-draws)
+        const breathY = Math.sin(t * 2.2) * 4.5;
+        const armJitter = warnMode ? Math.sin(t * 6.5) * 3.0 : 0;
+        const leanX = warnMode ? 10 + Math.sin(t * 3.0) * 3.0 : Math.sin(t * 1.1) * 4.0;
+        hostCtx.save();
+        hostCtx.beginPath();
+        hostCtx.rect(0, 518, SZ, SZ - 518);
+        if (warnMode) {
+          // Include raised hand/finger on left (x < 270, y >= 360)
+          hostCtx.rect(0, 350, 270, 175);
+        }
+        hostCtx.clip();
+        hostCtx.drawImage(torsoBuf, leanX * 0.4, breathY + armJitter, SZ, SZ);
+        hostCtx.restore();
+
+        // 2. Head Rig (central head box x:270..615, y:0..535 rotated around neck pivot)
+        const headTilt =
+          Math.sin(t * 1.55) * 0.042 +
+          (warnMode ? -0.025 : 0) +
+          (mouthLvl > 0 ? Math.sin(t * 9.5) * 0.015 : 0);
+        const speechNodY = mouthLvl === 2 ? 4.0 : (mouthLvl === 1 ? 2.0 : 0);
+
+        hostCtx.save();
+        hostCtx.translate(SZ * 0.5 + leanX, NECK_Y + breathY + speechNodY);
+        hostCtx.rotate(headTilt);
+        hostCtx.drawImage(
+          headBuf,
+          270, 0, 345, NECK_Y + 12,
+          270 - SZ * 0.5, -NECK_Y, 345, NECK_Y + 12
+        );
+        hostCtx.restore();
       }
 
       // =========================================================
-      // 2. DETERMINISTIC MIST & HORROR EMBER PARTICLES
+      // 2. DETERMINISTIC MIST, EMBER & MOTH WING ANIMATION
       // =========================================================
       const fxCanvas = document.getElementById("fx-canvas");
       const fxCtx = fxCanvas.getContext("2d");
+      const mothWings = document.getElementById("moth-wings");
 
-      const particles = Array.from({ length: 58 }, (_, i) => {
+      const particles = Array.from({ length: 64 }, (_, i) => {
         const s1 = Math.sin(i * 12.9898) * 43758.5453;
         const s2 = Math.sin(i * 78.233) * 43758.5453;
         const r1 = s1 - Math.floor(s1);
@@ -630,8 +716,8 @@
         return {
           x0: r1 * 1920,
           y0: r2 * 1080,
-          vx: 18 + (i % 7) * 9,
-          vy: -16 - (i % 5) * 7,
+          vx: 20 + (i % 7) * 9,
+          vy: -18 - (i % 5) * 7,
           size: 1.8 + (i % 4) * 1.3,
           phase: i * 0.7,
         };
@@ -640,20 +726,25 @@
       function drawFXAtTime(t) {
         fxCtx.clearRect(0, 0, 1920, 1080);
 
-        // Choose particle tint by scene beat
-        let color = "180, 215, 255"; // icy mist
+        // Animate flying moth wing flap deterministically
+        if (mothWings && t >= 5.3 && t <= 10.4) {
+          const flap = 0.32 + 0.68 * Math.abs(Math.sin(t * 28.0));
+          mothWings.setAttribute("transform", `translate(60,45) scale(${flap.toFixed(3)}, 1) translate(-60,-45)`);
+        }
+
+        let color = "180, 215, 255";
         let alphaMul = 0.45;
         if (t >= 10.0 && t < 19.3) {
-          color = "248, 113, 113"; // crimson embers
-          alphaMul = 0.65;
+          color = "248, 113, 113";
+          alphaMul = 0.68;
         } else if (t >= 26.2) {
-          color = "239, 68, 68"; // blood-red ritual spores
-          alphaMul = 0.7;
+          color = "239, 68, 68";
+          alphaMul = 0.75;
         }
 
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
-          const x = (p.x0 + p.vx * t + Math.sin(t * 1.3 + p.phase) * 24) % 1920;
+          const x = (p.x0 + p.vx * t + Math.sin(t * 1.3 + p.phase) * 26) % 1920;
           const y = ((p.y0 + p.vy * t) % 1080 + 1080) % 1080;
           const pulse = 0.4 + 0.6 * Math.abs(Math.sin(t * 2.2 + p.phase));
           fxCtx.beginPath();
@@ -662,13 +753,13 @@
           fxCtx.fill();
         }
 
-        // Subtle creeping ground mist band
-        const mistShift = Math.sin(t * 0.45) * 120;
-        const grad = fxCtx.createLinearGradient(0, 740, 0, 1080);
+        // Foreground drifting fog layer
+        const mistShift = Math.sin(t * 0.55) * 140;
+        const grad = fxCtx.createLinearGradient(0, 720, 0, 1080);
         grad.addColorStop(0, "rgba(15, 23, 42, 0)");
-        grad.addColorStop(1, t >= 16.2 && t < 19.3 ? "rgba(127, 29, 29, 0.34)" : "rgba(15, 23, 42, 0.42)");
+        grad.addColorStop(1, t >= 16.2 && t < 19.3 ? "rgba(127, 29, 29, 0.36)" : "rgba(15, 23, 42, 0.46)");
         fxCtx.fillStyle = grad;
-        fxCtx.fillRect(mistShift - 140, 740, 2200, 340);
+        fxCtx.fillRect(mistShift - 160, 720, 2240, 360);
       }
 
       // =========================================================
@@ -683,35 +774,40 @@
         },
       });
 
-      // Keep timeline alive across full 30.2s
       tl.set("#root", { opacity: 1 }, 0);
       tl.to({}, { duration: 30.2 }, 0);
 
       // --- SCENE 0 (0.0s - 5.6s): Graveyard BG + Arav Host Entrance ---
       tl.fromTo("#layer-graveyard", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 0);
       tl.fromTo("#img-graveyard", { scale: 1.02, x: 0 }, { scale: 1.11, x: -24, duration: 6.0, ease: "none" }, 0);
-      tl.fromTo("#host-wrap", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0);
+      tl.fromTo("#host-wrap", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0);
 
-      // --- SCENE 1 (5.5s - 10.1s): Scared Traveler Flashback on Right ---
+      // --- SCENE 1 (5.5s - 10.1s): Trembling Hiker + Flying Forest Moth ---
       tl.fromTo("#layer-traveler", { opacity: 0 }, { opacity: 1, duration: 0.55, ease: "power2.out" }, 5.5);
-      tl.fromTo("#img-traveler", { scale: 1.02, x: 20 }, { scale: 1.1, x: -12, duration: 4.8, ease: "none" }, 5.5);
+      tl.fromTo("#img-traveler", { scale: 1.02, x: 20 }, { scale: 1.11, x: -14, duration: 4.8, ease: "none" }, 5.5);
+      // Nervous shudder on hiker
+      for (let st = 6.2; st < 9.8; st += 0.28) {
+        tl.to("#img-traveler", { y: (st % 0.56 < 0.28 ? -4 : 4), duration: 0.14 }, st);
+      }
+      tl.fromTo("#moth-wrap", { opacity: 0, x: 180, y: 90, scale: 0.7 }, { opacity: 0.92, x: -260, y: -110, scale: 1.25, duration: 4.2, ease: "sine.inOut" }, 5.6);
       tl.to("#layer-graveyard", { opacity: 0, duration: 0.4 }, 5.8);
 
-      // --- SCENE 2 (10.0s - 16.2s): Kaali Daayan Circular Lens + Lightning + Subscribe ---
-      tl.fromTo("#flash-fx", { opacity: 0 }, { opacity: 0.55, duration: 0.06 }, 10.0);
+      // --- SCENE 2 (10.0s - 16.2s): Lunging Kaali Daayan + Pulsing Aura + Subscribe ---
+      tl.fromTo("#flash-fx", { opacity: 0 }, { opacity: 0.6, duration: 0.06 }, 10.0);
       tl.to("#flash-fx", { opacity: 0, duration: 0.28 }, 10.06);
       tl.fromTo("#layer-entity-bg", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 10.0);
       tl.to("#layer-traveler", { opacity: 0, duration: 0.25 }, 10.05);
 
       tl.fromTo(
         "#entity-lens-wrap",
-        { opacity: 0, scale: 0.72, rotation: -4 },
+        { opacity: 0, scale: 0.72, rotation: -5 },
         { opacity: 1, scale: 1, rotation: 0, duration: 0.48, ease: "back.out(1.4)" },
         10.02
       );
-      tl.fromTo("#entity-lens-img", { scale: 1.0 }, { scale: 1.14, duration: 6.1, ease: "none" }, 10.02);
+      tl.fromTo("#entity-lens-img", { scale: 0.98, y: 12 }, { scale: 1.24, y: -18, duration: 6.0, ease: "power1.in" }, 10.02);
+      tl.fromTo("#entity-aura", { opacity: 0.1 }, { opacity: 0.95, duration: 0.65, repeat: 8, yoyo: true, ease: "sine.inOut" }, 10.1);
 
-      // Subscribe + Bell CTA Popup at 12.6s -> Clicked Subscribed at 13.5s
+      // Subscribe + Bell CTA Popup at 12.6s -> Subscribed at 13.5s
       tl.fromTo(
         "#sub-cta",
         { opacity: 0, y: 40, scale: 0.85 },
@@ -727,7 +823,6 @@
       tl.to("#bell-wrap", { rotation: 12, duration: 0.09 }, 13.73);
       tl.to("#bell-wrap", { rotation: 0, duration: 0.1 }, 13.82);
 
-      // Fade out Host + Intro cleanly before Blood Moon Bumper
       tl.to(["#host-wrap", "#entity-lens-wrap", "#layer-entity-bg", "#sub-cta"], { opacity: 0, duration: 0.28 }, 15.95);
 
       // --- SCENE 3 (16.2s - 19.3s): BLOOD MOON LOGO BUMPER ---
@@ -738,7 +833,6 @@
       tl.fromTo("#b-logo", { scale: 1.45, opacity: 0 }, { scale: 1.0, opacity: 1, duration: 0.42, ease: "power4.out" }, 16.26);
       tl.fromTo("#b-kicker", { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 16.45);
       tl.fromTo("#b-sub", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 16.65);
-      // Impact micro-shake
       tl.to("#layer-bumper", { x: -10, y: 6, duration: 0.05 }, 16.22);
       tl.to("#layer-bumper", { x: 9, y: -5, duration: 0.05 }, 16.27);
       tl.to("#layer-bumper", { x: -5, y: 3, duration: 0.05 }, 16.32);
@@ -752,19 +846,25 @@
       tl.fromTo("#loc-badge", { opacity: 0, x: -28 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 19.45);
       tl.to("#loc-badge", { opacity: 0, duration: 0.35 }, 22.35);
 
-      // --- SCENE 5 (22.8s - 26.5s): Worried Village Elder Warning ---
+      // --- SCENE 5 (22.8s - 26.5s): Village Elder Urgent Warning + Lantern Flicker ---
       tl.fromTo("#layer-elder", { opacity: 0 }, { opacity: 1, duration: 0.42 }, 22.75);
       tl.to("#layer-hills", { opacity: 0, duration: 0.38 }, 22.85);
-      tl.fromTo("#img-elder", { scale: 1.02, y: 8 }, { scale: 1.11, y: -12, duration: 3.9, ease: "none" }, 22.75);
+      tl.fromTo("#img-elder", { scale: 1.02, y: 10 }, { scale: 1.13, y: -14, duration: 3.9, ease: "none" }, 22.75);
+      // Expressive warning shake/nod motion on elder
+      tl.to("#img-elder", { rotation: -0.9, duration: 0.45, ease: "sine.inOut" }, 23.4);
+      tl.to("#img-elder", { rotation: 0.9, duration: 0.45, ease: "sine.inOut" }, 23.85);
+      tl.to("#img-elder", { rotation: -0.6, duration: 0.45, ease: "sine.inOut" }, 24.3);
+      tl.to("#img-elder", { rotation: 0, duration: 0.45, ease: "sine.inOut" }, 24.75);
+      tl.fromTo("#elder-lantern", { opacity: 0.25 }, { opacity: 0.85, duration: 0.35, repeat: 8, yoyo: true }, 22.8);
 
-      // --- SCENE 6 (26.5s - 30.2s): Cursed Ritual Stone Circle + Cliffhanger ---
+      // --- SCENE 6 (26.5s - 30.2s): Cursed Ritual Stone Circle + Heartbeat Pulse ---
       tl.fromTo("#layer-ritual", { opacity: 0 }, { opacity: 1, duration: 0.42 }, 26.45);
       tl.to("#layer-elder", { opacity: 0, duration: 0.38 }, 26.55);
-      tl.fromTo("#img-ritual", { scale: 1.03 }, { scale: 1.15, duration: 3.8, ease: "none" }, 26.45);
-      tl.fromTo("#ritual-glow", { opacity: 0.15 }, { opacity: 0.85, duration: 0.9, repeat: 3, yoyo: true, ease: "sine.inOut" }, 26.6);
+      tl.fromTo("#img-ritual", { scale: 1.03 }, { scale: 1.16, duration: 3.8, ease: "none" }, 26.45);
+      tl.fromTo("#ritual-glow", { opacity: 0.15 }, { opacity: 0.92, duration: 0.45, repeat: 7, yoyo: true, ease: "sine.inOut" }, 26.5);
       tl.to("#blackout", { opacity: 1, duration: 0.65, ease: "power2.in" }, 29.55);
 
-      // --- CINEMATIC HINDI SUBTITLES (Synced to VTT timings) ---
+      // --- CINEMATIC HINDI SUBTITLES ---
       const subs = [
         { id: "#sub-1", start: 0.1, end: 5.55 },
         { id: "#sub-2", start: 5.6, end: 9.95 },

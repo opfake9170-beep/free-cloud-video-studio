@@ -14,15 +14,25 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install FFmpeg, Hindi Fonts, and Chromium Libraries
+      - name: Install FFmpeg, Hindi Fonts, espeak-ng, and Chromium Libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-noto-core fonts-lohit-deva \
+          sudo apt-get install -y ffmpeg espeak-ng unzip wget fonts-noto-core fonts-lohit-deva \
             libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 \
             libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
-          sudo apt-get install -y ffmpeg fonts-noto-core fonts-lohit-deva \
+          sudo apt-get install -y ffmpeg espeak-ng unzip wget fonts-noto-core fonts-lohit-deva \
             libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 \
             libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+
+      - name: Download Rhubarb Lip Sync (GitHub Open-Source 2D Animation Tool)
+        run: |
+          mkdir -p /tmp/rhubarb
+          wget -q https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip -O /tmp/rhubarb.zip
+          unzip -q -o /tmp/rhubarb.zip -d /tmp/rhubarb
+          RHUBARB_BIN=$(find /tmp/rhubarb -name "rhubarb" -type f | head -n 1)
+          chmod +x "$RHUBARB_BIN"
+          sudo ln -sf "$RHUBARB_BIN" /usr/local/bin/rhubarb
+          rhubarb --version
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -44,13 +54,13 @@ jobs:
       - name: Ensure HyperFrames headless Chrome
         run: pnpm exec hyperframes browser ensure
 
-      - name: Install edge-tts
-        run: pip install edge-tts
+      - name: Install Piper TTS (GitHub Open-Source Voice Tool) & edge-tts fallback
+        run: pip install piper-tts edge-tts
 
-      - name: Build Horror Voiceover, Sound Design & Lip-Sync Data
+      - name: Build Unique Piper Horror Voiceover, Sound Design & Rhubarb Lip-Sync
         run: python horror-sample/build_horror_audio.py
 
-      - name: Render 1080p 30s Horror Sample via HyperFrames
+      - name: Render 1080p 30s Animated Horror Sample via HyperFrames
         run: |
           export PATH="$PWD/node_modules/.bin:$PATH"
           mkdir -p output_horror
