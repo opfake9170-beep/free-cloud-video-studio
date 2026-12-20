@@ -14,64 +14,42 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install FFmpeg, Hindi Fonts, espeak-ng, and Chromium Libraries
+      - name: Install FFmpeg and System Libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg espeak-ng unzip wget fonts-noto-core fonts-lohit-deva \
-            libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 \
-            libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
-          sudo apt-get install -y ffmpeg espeak-ng unzip wget fonts-noto-core fonts-lohit-deva \
-            libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 \
-            libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+          sudo apt-get install -y ffmpeg git git-lfs libgl1 libglib2.0-0 fonts-dejavu-core fonts-noto-core
 
-      - name: Download Rhubarb Lip Sync (GitHub Open-Source 2D Animation Tool)
-        run: |
-          mkdir -p /tmp/rhubarb
-          wget -q https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip -O /tmp/rhubarb.zip
-          unzip -q -o /tmp/rhubarb.zip -d /tmp/rhubarb
-          RHUBARB_BIN=$(find /tmp/rhubarb -name "rhubarb" -type f | head -n 1)
-          chmod +x "$RHUBARB_BIN"
-          sudo ln -sf "$RHUBARB_BIN" /usr/local/bin/rhubarb
-          rhubarb --version
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "pnpm"
-
-      - name: Setup Python 3.11
+      - name: Setup Python 3.10
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.10"
+          cache: "pip"
 
-      - name: Install Node dependencies (HyperFrames + GSAP)
-        run: pnpm install --allow-build esbuild
-
-      - name: Ensure HyperFrames headless Chrome
-        run: pnpm exec hyperframes browser ensure
-
-      - name: Install Piper TTS (GitHub Open-Source Voice Tool) & edge-tts fallback
-        run: pip install piper-tts edge-tts
-
-      - name: Build Unique Piper Horror Voiceover, Sound Design & Rhubarb Lip-Sync
-        run: python horror-sample/build_horror_audio.py
-
-      - name: Render 1080p 30s Animated Horror Sample via HyperFrames
+      - name: Clone KwaiVGI/LivePortrait & Install CPU Dependencies
         run: |
-          export PATH="$PWD/node_modules/.bin:$PATH"
-          mkdir -p output_horror
-          cd horror-sample
-          hyperframes render --fps 30 --resolution 1080p --output ../output_horror/raat_ka_saaya_30s.mp4
+          git clone --depth 1 https://github.com/KwaiVGI/LivePortrait.git /tmp/LivePortrait
+          cd /tmp/LivePortrait
+          pip install --upgrade pip
+          pip install torch==2.3.1 torchvision==0.18.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install onnxruntime==1.18.0 "huggingface_hub[cli]"
+          grep -v "onnxruntime" requirements_base.txt | grep -v "gradio" > /tmp/lp_reqs.txt
+          pip install -r /tmp/lp_reqs.txt
 
-      - name: Upload Horror Sample MP4
+      - name: Download LivePortrait Pretrained Weights from HuggingFace
+        run: |
+          cd /tmp/LivePortrait
+          huggingface-cli download KwaiVGI/LivePortrait \
+            --local-dir pretrained_weights \
+            --exclude "*.git*" "README.md" "docs*" "liveportrait_animals*"
+
+      - name: Run LivePortrait AI Character Animation & Composite 30s Horror Video
+        run: python horror-sample/render_liveportrait.py
+
+      - name: Upload Animated Horror Sample MP4 & Clean SFX Audio
         uses: actions/upload-artifact@v4
         with:
           name: horror-sample-video
           path: |
             output_horror/raat_ka_saaya_30s.mp4
-            horror-sample/assets/horror_mix.wav
+            horror-sample/assets/horror_sfx_only.wav
           retention-days: 14
