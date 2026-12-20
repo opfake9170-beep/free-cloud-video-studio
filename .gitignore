@@ -2,6 +2,7 @@ node_modules/
 .pnpm-store/
 output/
 output_stock/
+output_horror/
 models/
 *.mp4
 *.webm

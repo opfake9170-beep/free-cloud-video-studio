@@ -1,0 +1,1 @@
+window.LIPSYNC_OPEN = [];

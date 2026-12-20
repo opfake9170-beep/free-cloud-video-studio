@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Raat Ka Saaya — 30s Horror Sample</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+Devanagari:wght@600;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/lipsync.js"></script>
+    <style>
+      :root {
+        --bg: #030307;
+        --blood: #dc2626;
+        --crimson: #ef4444;
+        --ink: #f8fafc;
+        --muted: #cbd5e1;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+
+      .layer {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        opacity: 0;
+      }
+
+      .full-img {
+        position: absolute;
+        inset: -3%;
+        width: 106%;
+        height: 106%;
+        object-fit: cover;
+        transform-origin: center center;
+      }
+
+      /* Dark atmospheric left-side gradient so Arav stands out cleanly */
+      .intro-scrim {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(90deg, rgba(4, 5, 12, 0.88) 0%, rgba(4, 5, 12, 0.62) 34%, rgba(4, 5, 12, 0.12) 68%, rgba(4, 5, 12, 0.45) 100%),
+          linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, transparent 25%, transparent 72%, rgba(0, 0, 0, 0.9) 100%);
+        pointer-events: none;
+      }
+
+      .story-scrim {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.68) 100%),
+          linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, transparent 22%, transparent 72%, rgba(0, 0, 0, 0.92) 100%);
+        pointer-events: none;
+      }
+
+      /* Circular magnifying horror lens (Khooni Monday style) */
+      #entity-lens-wrap {
+        position: absolute;
+        right: 95px;
+        top: 90px;
+        width: 780px;
+        height: 780px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 14px solid #334155;
+        box-shadow:
+          0 0 0 6px #0f172a,
+          0 0 70px rgba(220, 38, 38, 0.55),
+          inset 0 0 80px rgba(0, 0, 0, 0.85);
+        opacity: 0;
+        transform-origin: center center;
+        z-index: 12;
+      }
+
+      #entity-lens-img {
+        position: absolute;
+        inset: -12%;
+        width: 132%;
+        height: 124%;
+        left: -24%;
+        object-fit: cover;
+        object-position: 82% 24%;
+      }
+
+      .lens-glare {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.16), transparent 45%);
+        pointer-events: none;
+      }
+
+      /* Host Arav Canvas */
+      #host-wrap {
+        position: absolute;
+        left: -10px;
+        bottom: -26px;
+        width: 860px;
+        height: 860px;
+        z-index: 20;
+        pointer-events: none;
+        transform-origin: bottom center;
+      }
+
+      #host-canvas {
+        width: 100%;
+        height: 100%;
+        filter: drop-shadow(0 0 26px rgba(148, 197, 255, 0.34)) drop-shadow(0 16px 34px rgba(0, 0, 0, 0.92));
+      }
+
+      /* Subscribe + Bell CTA Pill */
+      #sub-cta {
+        position: absolute;
+        right: 110px;
+        bottom: 168px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 16px 30px;
+        border-radius: 18px;
+        background: rgba(15, 17, 26, 0.92);
+        border: 2px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 20px 55px rgba(0, 0, 0, 0.85), 0 0 36px rgba(220, 38, 38, 0.35);
+        opacity: 0;
+        z-index: 28;
+      }
+
+      .yt-icon {
+        width: 66px;
+        height: 46px;
+        border-radius: 12px;
+        background: #dc2626;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 20px rgba(220, 38, 38, 0.6);
+      }
+
+      .yt-play {
+        width: 0;
+        height: 0;
+        border-left: 18px solid #fff;
+        border-top: 11px solid transparent;
+        border-bottom: 11px solid transparent;
+        margin-left: 4px;
+      }
+
+      .sub-btn-pill {
+        position: relative;
+        width: 226px;
+        height: 58px;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .sub-state {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      #sub-state-red {
+        background: #dc2626;
+        color: #ffffff;
+      }
+
+      #sub-state-done {
+        background: #334155;
+        color: #e2e8f0;
+        opacity: 0;
+      }
+
+      #bell-wrap {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform-origin: top center;
+      }
+
+      /* Deterministic Horror Particles / Mist Canvas */
+      #fx-canvas {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        z-index: 24;
+        pointer-events: none;
+      }
+
+      /* Blood Moon Title Bumper */
+      #bumper-title-wrap {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        z-index: 15;
+      }
+
+      .bumper-kicker {
+        font-family: "Noto Sans Devanagari", sans-serif;
+        font-size: 34px;
+        font-weight: 800;
+        letter-spacing: 0.28em;
+        color: #fecaca;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95);
+        margin-bottom: 12px;
+      }
+
+      .bumper-logo {
+        font-family: "Cinzel", Georgia, serif;
+        font-size: 118px;
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        line-height: 1;
+        color: #0b0709;
+        text-shadow:
+          0 0 28px rgba(220, 38, 38, 0.85),
+          0 4px 0 #7f1d1d,
+          0 12px 35px rgba(0, 0, 0, 0.7);
+      }
+
+      .bumper-sub {
+        margin-top: 18px;
+        padding: 10px 30px;
+        border-radius: 999px;
+        background: rgba(127, 29, 29, 0.88);
+        border: 1.5px solid rgba(254, 202, 202, 0.45);
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: #fff;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+      }
+
+      /* Top-Right Channel Watermark (Story Scenes) */
+      #watermark {
+        position: absolute;
+        top: 38px;
+        right: 48px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        opacity: 0;
+        z-index: 35;
+        pointer-events: none;
+      }
+
+      .wm-title {
+        font-family: "Cinzel", serif;
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        color: rgba(248, 250, 252, 0.86);
+        text-shadow: 0 4px 16px rgba(0, 0, 0, 0.95);
+      }
+
+      .wm-sub {
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        color: #f87171;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+      }
+
+      /* Location Tag */
+      #loc-badge {
+        position: absolute;
+        top: 48px;
+        left: 56px;
+        padding: 12px 26px;
+        border-left: 5px solid var(--blood);
+        background: rgba(6, 6, 12, 0.82);
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: #f8fafc;
+        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.75);
+        opacity: 0;
+        z-index: 34;
+      }
+
+      /* Red Ritual Rune Pulse Overlay */
+      #ritual-glow {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 58%, rgba(239, 68, 68, 0.36), transparent 55%);
+        mix-blend-mode: screen;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* Flash / Lightning overlay */
+      #flash-fx {
+        position: absolute;
+        inset: 0;
+        background: #ffffff;
+        opacity: 0;
+        z-index: 42;
+        pointer-events: none;
+      }
+
+      #red-flash-fx {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle, rgba(220, 38, 38, 0.45), rgba(127, 29, 29, 0.85));
+        opacity: 0;
+        z-index: 41;
+        pointer-events: none;
+      }
+
+      /* Clean Cinematic Hindi Subtitles */
+      .subtitle-wrap {
+        position: absolute;
+        left: 160px;
+        right: 160px;
+        bottom: 42px;
+        height: 92px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 45;
+        pointer-events: none;
+      }
+
+      .sub-line {
+        position: absolute;
+        padding: 12px 34px;
+        border-radius: 14px;
+        background: rgba(5, 5, 10, 0.82);
+        border: 1px solid rgba(248, 113, 113, 0.35);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.9);
+        font-size: 34px;
+        font-weight: 800;
+        line-height: 1.35;
+        text-align: center;
+        color: #f8fafc;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+        opacity: 0;
+      }
+
+      .sub-line .hl {
+        color: #f87171;
+      }
+
+      /* Letterbox bars for cinematic horror feel */
+      .bar-top,
+      .bar-bot {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 22px;
+        background: #000000;
+        z-index: 50;
+      }
+      .bar-top { top: 0; }
+      .bar-bot { bottom: 0; }
+
+      /* Final blackout */
+      #blackout {
+        position: absolute;
+        inset: 0;
+        background: #000;
+        opacity: 0;
+        z-index: 48;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="30.2"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- INTRO BG: Haunted Graveyard -->
+      <div class="layer" id="layer-graveyard">
+        <img class="full-img" id="img-graveyard" src="assets/scenes/bg_intro_graveyard.jpg" alt="Haunted Graveyard" />
+        <div class="intro-scrim"></div>
+      </div>
+
+      <!-- INTRO FLASHBACK 1: Terrified Traveler -->
+      <div class="layer" id="layer-traveler">
+        <img class="full-img" id="img-traveler" src="assets/scenes/flash_traveler.jpg" alt="Scared Traveler" />
+        <div class="intro-scrim"></div>
+      </div>
+
+      <!-- INTRO FLASHBACK 2: Dark fog BG + Circular Lens Kaali Daayan -->
+      <div class="layer" id="layer-entity-bg">
+        <img class="full-img" id="img-entity-full" src="assets/scenes/flash_entity.jpg" alt="Kaali Daayan BG" style="filter: blur(8px) brightness(0.45);" />
+        <div class="intro-scrim"></div>
+      </div>
+      <div id="entity-lens-wrap">
+        <img id="entity-lens-img" src="assets/scenes/flash_entity.jpg" alt="Kaali Daayan Reveal" />
+        <div class="lens-glare"></div>
+      </div>
+
+      <!-- HOST ARAV (Chroma-Keyed Animated Canvas) -->
+      <div id="host-wrap">
+        <canvas id="host-canvas" width="860" height="860"></canvas>
+      </div>
+
+      <!-- SUBSCRIBE + BELL CTA -->
+      <div id="sub-cta">
+        <div class="yt-icon"><div class="yt-play"></div></div>
+        <div class="sub-btn-pill">
+          <div class="sub-state" id="sub-state-red">SUBSCRIBE</div>
+          <div class="sub-state" id="sub-state-done">SUBSCRIBED</div>
+        </div>
+        <div id="bell-wrap">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="#facc15">
+            <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- BUMPER: Blood Moon Logo -->
+      <div class="layer" id="layer-bumper">
+        <img class="full-img" id="img-bloodmoon" src="assets/scenes/bg_bloodmoon.jpg" alt="Blood Moon" />
+        <div id="bumper-title-wrap">
+          <div class="bumper-kicker" id="b-kicker">रात का साया</div>
+          <div class="bumper-logo" id="b-logo">RAAT KA SAAYA</div>
+          <div class="bumper-sub" id="b-sub">सच्ची डरावनी कहानियाँ • 2019</div>
+        </div>
+      </div>
+
+      <!-- STORY SCENE 1: Misty Himalayan Valley -->
+      <div class="layer" id="layer-hills">
+        <img class="full-img" id="img-hills" src="assets/scenes/scene_sikkim_hills.jpg" alt="Himalayan Valley" />
+        <div class="story-scrim"></div>
+      </div>
+
+      <!-- STORY SCENE 2: Village Elder Warning -->
+      <div class="layer" id="layer-elder">
+        <img class="full-img" id="img-elder" src="assets/scenes/scene_elder_warn.jpg" alt="Village Elder" />
+        <div class="story-scrim"></div>
+      </div>
+
+      <!-- STORY SCENE 3: Cursed Ritual Stone Circle -->
+      <div class="layer" id="layer-ritual">
+        <img class="full-img" id="img-ritual" src="assets/scenes/scene_ritual_circle.jpg" alt="Ritual Stones" />
+        <div id="ritual-glow"></div>
+        <div class="story-scrim"></div>
+      </div>
+
+      <!-- Deterministic Mist & Ember FX -->
+      <canvas id="fx-canvas" width="1920" height="1080"></canvas>
+
+      <!-- Story Watermark & Location Badge -->
+      <div id="watermark">
+        <div class="wm-title">RAAT KA SAAYA</div>
+        <div class="wm-sub">TRUE HORROR</div>
+      </div>
+      <div id="loc-badge">उत्तराखंड घाटी • 2019</div>
+
+      <!-- Flash & Blackout Layers -->
+      <div id="red-flash-fx"></div>
+      <div id="flash-fx"></div>
+      <div id="blackout"></div>
+
+      <!-- Cinematic Hindi Subtitles -->
+      <div class="subtitle-wrap">
+        <div class="sub-line" id="sub-1">आज की ये कहानी सुनकर शायद आप रात को <span class="hl">लाइट बंद करने</span> से भी डरें।</div>
+        <div class="sub-line" id="sub-2">एक सुनसान घाटी में, दो दोस्तों का सामना हुआ एक <span class="hl">ऐसे साये</span> से...</div>
+        <div class="sub-line" id="sub-3">...जो किसी की <span class="hl">रूह भी निगल</span> सकता था।</div>
+        <div class="sub-line" id="sub-4">ऐसी सच्ची डरावनी कहानियों के लिए <span class="hl">अभी सब्सक्राइब</span> करें!</div>
+        <div class="sub-line" id="sub-5">साल <span class="hl">2019</span>...</div>
+        <div class="sub-line" id="sub-6">कोहरे से ढके इस गाँव के बुज़ुर्गों की <span class="hl">एक ही चेतावनी</span> थी —</div>
+        <div class="sub-line" id="sub-7">रात होने पर, पत्थर के घेरे के पास... <span class="hl">कभी मत जाना।</span></div>
+      </div>
+
+      <div class="bar-top"></div>
+      <div class="bar-bot"></div>
+
+      <!-- Mixed Horror Voiceover + BGM + SFX -->
+      <audio
+        id="voiceover"
+        src="assets/horror_mix.wav"
+        data-start="0"
+        data-duration="30.2"
+      ></audio>
+    </div>
+
+    <script>
+      // =========================================================
+      // 1. CHROMA-KEYED HOST CHARACTER ENGINE (Lip-Sync + Blink)
+      // =========================================================
+      const hostCanvas = document.getElementById("host-canvas");
+      const hostCtx = hostCanvas.getContext("2d");
+
+      const hostSources = {
+        closed: "assets/scenes/host_closed.jpg",
+        open: "assets/scenes/host_open.jpg",
+        blink: "assets/scenes/host_blink.jpg",
+      };
+      const keyedBuffers = {};
+      const rawImgs = {};
+
+      function keyGreenToCanvas(img) {
+        const w = 860;
+        const h = 860;
+        const off = document.createElement("canvas");
+        off.width = w;
+        off.height = h;
+        const ctx = off.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const frame = ctx.getImageData(0, 0, w, h);
+        const d = frame.data;
+
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i];
+          const g = d[i + 1];
+          const b = d[i + 2];
+          const maxRB = r > b ? r : b;
+          const greenDiff = g - maxRB;
+
+          if (greenDiff > 52 && g > 95) {
+            d[i + 3] = 0;
+          } else if (greenDiff > 16 && g > 75) {
+            // Smooth edge feather + spill suppression
+            const alpha = 1 - (greenDiff - 16) / 36;
+            d[i + 3] = Math.max(0, Math.min(255, Math.round(alpha * 255)));
+            d[i + 1] = Math.min(g, maxRB + 6);
+          }
+        }
+        ctx.putImageData(frame, 0, 0);
+        return off;
+      }
+
+      Object.entries(hostSources).forEach(([key, src]) => {
+        const im = new Image();
+        im.onload = () => {
+          keyedBuffers[key] = keyGreenToCanvas(im);
+          if (key === "closed") drawHostAtTime(0);
+        };
+        im.src = src;
+        rawImgs[key] = im;
+      });
+
+      function isBlinkingAt(t) {
+        const blinkTimes = [2.35, 5.75, 9.45, 13.75];
+        return blinkTimes.some((bt) => t >= bt && t <= bt + 0.15);
+      }
+
+      function isMouthOpenAt(t) {
+        if (t > 16.25) return false;
+        const arr = window.LIPSYNC_OPEN || [];
+        if (arr.length > 0) {
+          const idx = Math.max(0, Math.min(arr.length - 1, Math.floor(t * 30)));
+          return arr[idx] === 1;
+        }
+        // Fallback cadence if previewed standalone without build_horror_audio.py
+        if (t < 0.15 || t > 16.1) return false;
+        return Math.sin(t * 21.5) > -0.15;
+      }
+
+      function drawHostAtTime(t) {
+        let state = "closed";
+        if (isBlinkingAt(t)) {
+          state = "blink";
+        } else if (isMouthOpenAt(t)) {
+          state = "open";
+        }
+        let buf = keyedBuffers[state] || keyedBuffers.closed;
+        if (!buf && rawImgs[state] && rawImgs[state].complete) {
+          keyedBuffers[state] = keyGreenToCanvas(rawImgs[state]);
+          buf = keyedBuffers[state];
+        }
+        if (!buf) return;
+
+        hostCtx.clearRect(0, 0, 860, 860);
+        // Subtle breathing + speaking micro-nod
+        const breathY = Math.sin(t * 2.1) * 3.5;
+        const speakJitter = state === "open" ? Math.sin(t * 28.0) * 1.4 : 0;
+        hostCtx.drawImage(buf, 0, breathY + speakJitter, 860, 860);
+      }
+
+      // =========================================================
+      // 2. DETERMINISTIC MIST & HORROR EMBER PARTICLES
+      // =========================================================
+      const fxCanvas = document.getElementById("fx-canvas");
+      const fxCtx = fxCanvas.getContext("2d");
+
+      const particles = Array.from({ length: 58 }, (_, i) => {
+        const s1 = Math.sin(i * 12.9898) * 43758.5453;
+        const s2 = Math.sin(i * 78.233) * 43758.5453;
+        const r1 = s1 - Math.floor(s1);
+        const r2 = s2 - Math.floor(s2);
+        return {
+          x0: r1 * 1920,
+          y0: r2 * 1080,
+          vx: 18 + (i % 7) * 9,
+          vy: -16 - (i % 5) * 7,
+          size: 1.8 + (i % 4) * 1.3,
+          phase: i * 0.7,
+        };
+      });
+
+      function drawFXAtTime(t) {
+        fxCtx.clearRect(0, 0, 1920, 1080);
+
+        // Choose particle tint by scene beat
+        let color = "180, 215, 255"; // icy mist
+        let alphaMul = 0.45;
+        if (t >= 10.0 && t < 19.3) {
+          color = "248, 113, 113"; // crimson embers
+          alphaMul = 0.65;
+        } else if (t >= 26.2) {
+          color = "239, 68, 68"; // blood-red ritual spores
+          alphaMul = 0.7;
+        }
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const x = (p.x0 + p.vx * t + Math.sin(t * 1.3 + p.phase) * 24) % 1920;
+          const y = ((p.y0 + p.vy * t) % 1080 + 1080) % 1080;
+          const pulse = 0.4 + 0.6 * Math.abs(Math.sin(t * 2.2 + p.phase));
+          fxCtx.beginPath();
+          fxCtx.arc(x, y, p.size, 0, Math.PI * 2);
+          fxCtx.fillStyle = `rgba(${color}, ${(pulse * alphaMul).toFixed(3)})`;
+          fxCtx.fill();
+        }
+
+        // Subtle creeping ground mist band
+        const mistShift = Math.sin(t * 0.45) * 120;
+        const grad = fxCtx.createLinearGradient(0, 740, 0, 1080);
+        grad.addColorStop(0, "rgba(15, 23, 42, 0)");
+        grad.addColorStop(1, t >= 16.2 && t < 19.3 ? "rgba(127, 29, 29, 0.34)" : "rgba(15, 23, 42, 0.42)");
+        fxCtx.fillStyle = grad;
+        fxCtx.fillRect(mistShift - 140, 740, 2200, 340);
+      }
+
+      // =========================================================
+      // 3. MASTER 30.2s GSAP HORROR TIMELINE
+      // =========================================================
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawHostAtTime(t);
+          drawFXAtTime(t);
+        },
+      });
+
+      // Keep timeline alive across full 30.2s
+      tl.set("#root", { opacity: 1 }, 0);
+      tl.to({}, { duration: 30.2 }, 0);
+
+      // --- SCENE 0 (0.0s - 5.6s): Graveyard BG + Arav Host Entrance ---
+      tl.fromTo("#layer-graveyard", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 0);
+      tl.fromTo("#img-graveyard", { scale: 1.02, x: 0 }, { scale: 1.11, x: -24, duration: 6.0, ease: "none" }, 0);
+      tl.fromTo("#host-wrap", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0);
+
+      // --- SCENE 1 (5.5s - 10.1s): Scared Traveler Flashback on Right ---
+      tl.fromTo("#layer-traveler", { opacity: 0 }, { opacity: 1, duration: 0.55, ease: "power2.out" }, 5.5);
+      tl.fromTo("#img-traveler", { scale: 1.02, x: 20 }, { scale: 1.1, x: -12, duration: 4.8, ease: "none" }, 5.5);
+      tl.to("#layer-graveyard", { opacity: 0, duration: 0.4 }, 5.8);
+
+      // --- SCENE 2 (10.0s - 16.2s): Kaali Daayan Circular Lens + Lightning + Subscribe ---
+      tl.fromTo("#flash-fx", { opacity: 0 }, { opacity: 0.55, duration: 0.06 }, 10.0);
+      tl.to("#flash-fx", { opacity: 0, duration: 0.28 }, 10.06);
+      tl.fromTo("#layer-entity-bg", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 10.0);
+      tl.to("#layer-traveler", { opacity: 0, duration: 0.25 }, 10.05);
+
+      tl.fromTo(
+        "#entity-lens-wrap",
+        { opacity: 0, scale: 0.72, rotation: -4 },
+        { opacity: 1, scale: 1, rotation: 0, duration: 0.48, ease: "back.out(1.4)" },
+        10.02
+      );
+      tl.fromTo("#entity-lens-img", { scale: 1.0 }, { scale: 1.14, duration: 6.1, ease: "none" }, 10.02);
+
+      // Subscribe + Bell CTA Popup at 12.6s -> Clicked Subscribed at 13.5s
+      tl.fromTo(
+        "#sub-cta",
+        { opacity: 0, y: 40, scale: 0.85 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(1.7)" },
+        12.6
+      );
+      tl.to("#sub-cta", { scale: 0.94, duration: 0.08 }, 13.45);
+      tl.to("#sub-cta", { scale: 1.02, duration: 0.12 }, 13.53);
+      tl.to("#sub-state-red", { opacity: 0, duration: 0.06 }, 13.50);
+      tl.to("#sub-state-done", { opacity: 1, duration: 0.06 }, 13.50);
+      tl.to("#bell-wrap", { rotation: 18, duration: 0.09 }, 13.55);
+      tl.to("#bell-wrap", { rotation: -16, duration: 0.09 }, 13.64);
+      tl.to("#bell-wrap", { rotation: 12, duration: 0.09 }, 13.73);
+      tl.to("#bell-wrap", { rotation: 0, duration: 0.1 }, 13.82);
+
+      // Fade out Host + Intro cleanly before Blood Moon Bumper
+      tl.to(["#host-wrap", "#entity-lens-wrap", "#layer-entity-bg", "#sub-cta"], { opacity: 0, duration: 0.28 }, 15.95);
+
+      // --- SCENE 3 (16.2s - 19.3s): BLOOD MOON LOGO BUMPER ---
+      tl.fromTo("#red-flash-fx", { opacity: 0 }, { opacity: 0.8, duration: 0.08 }, 16.2);
+      tl.to("#red-flash-fx", { opacity: 0, duration: 0.5 }, 16.28);
+      tl.fromTo("#layer-bumper", { opacity: 0 }, { opacity: 1, duration: 0.16 }, 16.2);
+      tl.fromTo("#img-bloodmoon", { scale: 1.18 }, { scale: 1.04, duration: 3.1, ease: "power2.out" }, 16.2);
+      tl.fromTo("#b-logo", { scale: 1.45, opacity: 0 }, { scale: 1.0, opacity: 1, duration: 0.42, ease: "power4.out" }, 16.26);
+      tl.fromTo("#b-kicker", { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 16.45);
+      tl.fromTo("#b-sub", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 16.65);
+      // Impact micro-shake
+      tl.to("#layer-bumper", { x: -10, y: 6, duration: 0.05 }, 16.22);
+      tl.to("#layer-bumper", { x: 9, y: -5, duration: 0.05 }, 16.27);
+      tl.to("#layer-bumper", { x: -5, y: 3, duration: 0.05 }, 16.32);
+      tl.to("#layer-bumper", { x: 0, y: 0, duration: 0.06 }, 16.37);
+      tl.to("#layer-bumper", { opacity: 0, duration: 0.32 }, 19.05);
+
+      // --- SCENE 4 (19.3s - 22.8s): Misty Himalayan Valley + Watermark ---
+      tl.fromTo("#watermark", { opacity: 0 }, { opacity: 0.85, duration: 0.4 }, 19.3);
+      tl.fromTo("#layer-hills", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 19.25);
+      tl.fromTo("#img-hills", { scale: 1.04, x: 24 }, { scale: 1.13, x: -26, duration: 3.7, ease: "none" }, 19.25);
+      tl.fromTo("#loc-badge", { opacity: 0, x: -28 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 19.45);
+      tl.to("#loc-badge", { opacity: 0, duration: 0.35 }, 22.35);
+
+      // --- SCENE 5 (22.8s - 26.5s): Worried Village Elder Warning ---
+      tl.fromTo("#layer-elder", { opacity: 0 }, { opacity: 1, duration: 0.42 }, 22.75);
+      tl.to("#layer-hills", { opacity: 0, duration: 0.38 }, 22.85);
+      tl.fromTo("#img-elder", { scale: 1.02, y: 8 }, { scale: 1.11, y: -12, duration: 3.9, ease: "none" }, 22.75);
+
+      // --- SCENE 6 (26.5s - 30.2s): Cursed Ritual Stone Circle + Cliffhanger ---
+      tl.fromTo("#layer-ritual", { opacity: 0 }, { opacity: 1, duration: 0.42 }, 26.45);
+      tl.to("#layer-elder", { opacity: 0, duration: 0.38 }, 26.55);
+      tl.fromTo("#img-ritual", { scale: 1.03 }, { scale: 1.15, duration: 3.8, ease: "none" }, 26.45);
+      tl.fromTo("#ritual-glow", { opacity: 0.15 }, { opacity: 0.85, duration: 0.9, repeat: 3, yoyo: true, ease: "sine.inOut" }, 26.6);
+      tl.to("#blackout", { opacity: 1, duration: 0.65, ease: "power2.in" }, 29.55);
+
+      // --- CINEMATIC HINDI SUBTITLES (Synced to VTT timings) ---
+      const subs = [
+        { id: "#sub-1", start: 0.1, end: 5.55 },
+        { id: "#sub-2", start: 5.6, end: 9.95 },
+        { id: "#sub-3", start: 10.0, end: 12.52 },
+        { id: "#sub-4", start: 12.58, end: 16.05 },
+        { id: "#sub-5", start: 19.35, end: 21.85 },
+        { id: "#sub-6", start: 21.9, end: 26.35 },
+        { id: "#sub-7", start: 26.4, end: 29.85 },
+      ];
+      subs.forEach(({ id, start, end }) => {
+        tl.fromTo(id, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, start);
+        tl.to(id, { opacity: 0, y: -8, duration: 0.18 }, end);
+      });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
