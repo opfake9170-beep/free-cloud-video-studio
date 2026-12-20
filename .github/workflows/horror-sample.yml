@@ -38,9 +38,8 @@ jobs:
       - name: Download LivePortrait Pretrained Weights from HuggingFace
         run: |
           cd /tmp/LivePortrait
-          huggingface-cli download KwaiVGI/LivePortrait \
-            --local-dir pretrained_weights \
-            --exclude "*.git*" "README.md" "docs*" "liveportrait_animals*"
+          python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='KwaiVGI/LivePortrait', local_dir='pretrained_weights', ignore_patterns=['*.git*', 'README.md', 'docs*', 'liveportrait_animals*'])"
+          ls -la pretrained_weights pretrained_weights/liveportrait pretrained_weights/insightface/models/buffalo_l
 
       - name: Run LivePortrait AI Character Animation & Composite 30s Horror Video
         run: python horror-sample/render_liveportrait.py
