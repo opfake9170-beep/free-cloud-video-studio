@@ -3,20 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1920, height=1080" />
-    <title>Raat Ka Saaya — 30s Animated Horror Sample</title>
+    <title>Night Lantern — Scary Pumpkin Format 30s Horror Animation</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+Devanagari:wght@600;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@600;800&family=Noto+Sans+Devanagari:wght@600;800&display=swap"
       rel="stylesheet"
     />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <script src="assets/lipsync.js"></script>
     <style>
       :root {
-        --bg: #030307;
+        --bg: #000000;
         --blood: #dc2626;
-        --crimson: #ef4444;
+        --amber: #f97316;
         --ink: #f8fafc;
       }
 
@@ -31,9 +31,9 @@
         width: 1920px;
         height: 1080px;
         overflow: hidden;
-        background: var(--bg);
+        background: #000000;
         color: var(--ink);
-        font-family: "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+        font-family: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
       }
 
       #root {
@@ -41,17 +41,17 @@
         width: 1920px;
         height: 1080px;
         overflow: hidden;
-        background: var(--bg);
+        background: #000000;
       }
 
-      .layer {
+      .shot {
         position: absolute;
         inset: 0;
         overflow: hidden;
         opacity: 0;
       }
 
-      .full-img {
+      .bg-img {
         position: absolute;
         inset: -4%;
         width: 108%;
@@ -60,371 +60,273 @@
         transform-origin: center center;
       }
 
-      .intro-scrim {
+      .scrim-vignette {
         position: absolute;
         inset: 0;
-        background:
-          linear-gradient(90deg, rgba(4, 5, 12, 0.88) 0%, rgba(4, 5, 12, 0.6) 35%, rgba(4, 5, 12, 0.12) 68%, rgba(4, 5, 12, 0.45) 100%),
-          linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, transparent 25%, transparent 72%, rgba(0, 0, 0, 0.9) 100%);
+        background: radial-gradient(circle at 50% 48%, transparent 48%, rgba(0, 0, 0, 0.78) 100%);
         pointer-events: none;
       }
 
-      .story-scrim {
-        position: absolute;
-        inset: 0;
-        background:
-          radial-gradient(circle at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.68) 100%),
-          linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, transparent 22%, transparent 72%, rgba(0, 0, 0, 0.92) 100%);
-        pointer-events: none;
-      }
-
-      /* Animated Flying Forest Moth (Scene 1) */
-      #moth-wrap {
-        position: absolute;
-        right: 120px;
-        top: 260px;
-        width: 110px;
-        height: 90px;
-        opacity: 0;
-        z-index: 11;
-        pointer-events: none;
-        filter: drop-shadow(0 0 12px rgba(147, 197, 253, 0.5));
-      }
-
-      /* Circular magnifying horror lens (Khooni Monday style) */
-      #entity-lens-wrap {
-        position: absolute;
-        right: 95px;
-        top: 86px;
-        width: 780px;
-        height: 780px;
-        border-radius: 50%;
-        overflow: hidden;
-        border: 14px solid #334155;
-        box-shadow:
-          0 0 0 6px #0f172a,
-          0 0 75px rgba(220, 38, 38, 0.6),
-          inset 0 0 85px rgba(0, 0, 0, 0.85);
-        opacity: 0;
-        transform-origin: center center;
-        z-index: 12;
-      }
-
-      #entity-lens-img {
-        position: absolute;
-        inset: -12%;
-        width: 132%;
-        height: 124%;
-        left: -24%;
-        object-fit: cover;
-        object-position: 82% 24%;
-        transform-origin: 72% 28%;
-      }
-
-      #entity-aura {
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(circle at 66% 32%, rgba(239, 68, 68, 0.35), transparent 46%);
-        mix-blend-mode: screen;
-        opacity: 0;
-        pointer-events: none;
-      }
-
-      .lens-glare {
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.16), transparent 45%);
-        pointer-events: none;
-      }
-
-      /* Host Arav Split-Rig Canvas */
-      #host-wrap {
-        position: absolute;
-        left: -14px;
-        bottom: -24px;
-        width: 880px;
-        height: 880px;
-        z-index: 20;
-        pointer-events: none;
-        transform-origin: bottom center;
-      }
-
-      #host-canvas {
-        width: 100%;
-        height: 100%;
-        filter: drop-shadow(0 0 26px rgba(148, 197, 255, 0.36)) drop-shadow(0 16px 34px rgba(0, 0, 0, 0.92));
-      }
-
-      /* Subscribe + Bell CTA Pill */
-      #sub-cta {
-        position: absolute;
-        right: 110px;
-        bottom: 168px;
+      /* SHOT 1: Exact Scary Pumpkin CONTENT WARNING */
+      #shot-warning {
         display: flex;
-        align-items: center;
-        gap: 18px;
-        padding: 16px 30px;
-        border-radius: 18px;
-        background: rgba(15, 17, 26, 0.92);
-        border: 2px solid rgba(255, 255, 255, 0.18);
-        box-shadow: 0 20px 55px rgba(0, 0, 0, 0.85), 0 0 36px rgba(220, 38, 38, 0.35);
-        opacity: 0;
-        z-index: 28;
-      }
-
-      .yt-icon {
-        width: 66px;
-        height: 46px;
-        border-radius: 12px;
-        background: #dc2626;
-        display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 0 20px rgba(220, 38, 38, 0.6);
+        background: #000000;
+        z-index: 60;
       }
 
-      .yt-play {
-        width: 0;
-        height: 0;
-        border-left: 18px solid #fff;
-        border-top: 11px solid transparent;
-        border-bottom: 11px solid transparent;
-        margin-left: 4px;
-      }
-
-      .sub-btn-pill {
-        position: relative;
-        width: 226px;
-        height: 58px;
-        border-radius: 10px;
-        overflow: hidden;
-      }
-
-      .sub-state {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 27px;
+      .cw-title {
+        font-size: 38px;
         font-weight: 900;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.14em;
+        color: #b91c1c;
+        margin-bottom: 24px;
         text-transform: uppercase;
       }
 
-      #sub-state-red {
-        background: #dc2626;
-        color: #ffffff;
+      .cw-body {
+        max-width: 1120px;
+        text-align: center;
+        font-size: 27px;
+        font-weight: 600;
+        line-height: 1.55;
+        color: #e2e8f0;
       }
 
-      #sub-state-done {
-        background: #334155;
-        color: #e2e8f0;
+      /* SHOT 2: Cold Open Cabin + Animated Rohan + Door Shadow */
+      #cabin-lantern-glow {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 31% 38%, rgba(249, 115, 22, 0.34), transparent 34%);
+        mix-blend-mode: screen;
+        pointer-events: none;
+      }
+
+      #rohan-cabin-wrap {
+        position: absolute;
+        left: 780px;
+        bottom: -40px;
+        width: 820px;
+        height: 820px;
+        z-index: 16;
+        pointer-events: none;
+      }
+
+      #rohan-cabin-canvas {
+        width: 100%;
+        height: 100%;
+        /* Color-grade Arav/Rohan into the moody amber-blue cabin hallway */
+        filter: brightness(0.84) contrast(1.12) saturate(0.88) drop-shadow(-14px 12px 26px rgba(0, 0, 0, 0.92));
+      }
+
+      /* Creeping Shadow Entity in Doorway (Shot 3) */
+      #door-entity {
+        position: absolute;
+        left: 970px;
+        top: 290px;
+        width: 340px;
+        height: 520px;
+        opacity: 0;
+        transform-origin: bottom center;
+        z-index: 12;
+      }
+
+      /* SHOT 4: Black-Screen Glowing Channel Emblem Bumper */
+      #shot-bumper {
+        background: #000000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 55;
+      }
+
+      #bumper-lantern {
+        width: 240px;
+        height: 240px;
+        transform-origin: top center;
+        filter: drop-shadow(0 0 42px rgba(249, 115, 22, 0.78));
+      }
+
+      #bumper-brand {
+        margin-top: 18px;
+        font-family: "Cinzel", serif;
+        font-size: 56px;
+        font-weight: 900;
+        letter-spacing: 0.16em;
+        color: #f97316;
+        text-shadow: 0 0 28px rgba(220, 38, 38, 0.8);
+      }
+
+      /* Top-Right Corner Channel Watermark (Exact Scary Pumpkin Placement) */
+      #corner-wm {
+        position: absolute;
+        top: 28px;
+        right: 36px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        opacity: 0;
+        z-index: 70;
+        pointer-events: none;
+      }
+
+      .wm-name {
+        font-family: "Cinzel", serif;
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: rgba(248, 250, 252, 0.88);
+        text-shadow: 0 2px 8px #000;
+      }
+
+      /* SHOT 5: Valley Establishing + Articulated Walking Hikers SVG */
+      #walkers-svg {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        z-index: 14;
+        pointer-events: none;
+      }
+
+      /* SHOT 6: 2-Character Forest Dialogue (Rohan + Animated SVG Kabir) */
+      #rohan-dlg-wrap {
+        position: absolute;
+        left: 140px;
+        bottom: -45px;
+        width: 820px;
+        height: 820px;
+        z-index: 16;
+      }
+
+      #rohan-dlg-canvas {
+        width: 100%;
+        height: 100%;
+        filter: brightness(0.86) contrast(1.1) drop-shadow(0 16px 34px rgba(0, 0, 0, 0.92));
+      }
+
+      #kabir-svg-wrap {
+        position: absolute;
+        right: 170px;
+        bottom: -20px;
+        width: 700px;
+        height: 820px;
+        z-index: 16;
+      }
+
+      /* SHOT 7: Comic Split-Panel Montage + Thought Bubble (Scary Pumpkin signature) */
+      #split-left {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 52%;
+        height: 100%;
+        overflow: hidden;
+        clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+      }
+
+      #split-right {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 54%;
+        height: 100%;
+        overflow: hidden;
+        clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
+      }
+
+      #split-divider {
+        position: absolute;
+        left: 49.5%;
+        top: -5%;
+        width: 12px;
+        height: 110%;
+        background: #0f172a;
+        border-left: 3px solid #f97316;
+        border-right: 3px solid #f97316;
+        transform: rotate(6.8deg);
+        z-index: 18;
+      }
+
+      #thought-bubble {
+        position: absolute;
+        left: 80px;
+        top: 64px;
+        width: 470px;
+        height: 300px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 7px solid #e2e8f0;
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.9), 0 0 32px rgba(239, 68, 68, 0.5);
+        z-index: 22;
         opacity: 0;
       }
 
-      #bell-wrap {
-        width: 54px;
-        height: 54px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.12);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transform-origin: top center;
+      /* SHOT 8: Sunset-to-Blood-Red Night Silhouette Transition */
+      #night-tint {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(127, 29, 29, 0.45), rgba(3, 7, 18, 0.88));
+        opacity: 0;
+        mix-blend-mode: multiply;
       }
 
-      /* Deterministic Mist & Ember FX */
+      /* SHOT 9: Climax Over-The-Shoulder + Flashlight + Kaali Daayan */
+      #flashlight-cone {
+        position: absolute;
+        inset: 0;
+        background: conic-gradient(from 235deg at 22% 85%, transparent 0deg, rgba(226, 232, 240, 0.28) 18deg, transparent 36deg);
+        mix-blend-mode: screen;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 16;
+      }
+
+      #ots-silhouette {
+        position: absolute;
+        left: -40px;
+        bottom: -20px;
+        width: 680px;
+        height: 680px;
+        z-index: 17;
+        pointer-events: none;
+      }
+
+      #daayan-jumpscare {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        z-index: 20;
+      }
+
       #fx-canvas {
         position: absolute;
         inset: 0;
         width: 1920px;
         height: 1080px;
-        z-index: 24;
+        z-index: 30;
         pointer-events: none;
       }
 
-      /* Blood Moon Title Bumper */
-      #bumper-title-wrap {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        z-index: 15;
-      }
-
-      .bumper-kicker {
-        font-family: "Noto Sans Devanagari", sans-serif;
-        font-size: 34px;
-        font-weight: 800;
-        letter-spacing: 0.28em;
-        color: #fecaca;
-        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95);
-        margin-bottom: 12px;
-      }
-
-      .bumper-logo {
-        font-family: "Cinzel", Georgia, serif;
-        font-size: 118px;
-        font-weight: 900;
-        letter-spacing: 0.06em;
-        line-height: 1;
-        color: #0b0709;
-        text-shadow:
-          0 0 28px rgba(220, 38, 38, 0.85),
-          0 4px 0 #7f1d1d,
-          0 12px 35px rgba(0, 0, 0, 0.7);
-      }
-
-      .bumper-sub {
-        margin-top: 18px;
-        padding: 10px 30px;
-        border-radius: 999px;
-        background: rgba(127, 29, 29, 0.88);
-        border: 1.5px solid rgba(254, 202, 202, 0.45);
-        font-size: 28px;
-        font-weight: 800;
-        letter-spacing: 0.08em;
-        color: #fff;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
-      }
-
-      /* Top-Right Channel Watermark */
-      #watermark {
-        position: absolute;
-        top: 38px;
-        right: 48px;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        opacity: 0;
-        z-index: 35;
-        pointer-events: none;
-      }
-
-      .wm-title {
-        font-family: "Cinzel", serif;
-        font-size: 28px;
-        font-weight: 900;
-        letter-spacing: 0.08em;
-        color: rgba(248, 250, 252, 0.86);
-        text-shadow: 0 4px 16px rgba(0, 0, 0, 0.95);
-      }
-
-      .wm-sub {
-        font-size: 15px;
-        font-weight: 800;
-        letter-spacing: 0.2em;
-        color: #f87171;
-        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
-      }
-
-      #loc-badge {
-        position: absolute;
-        top: 48px;
-        left: 56px;
-        padding: 12px 26px;
-        border-left: 5px solid var(--blood);
-        background: rgba(6, 6, 12, 0.82);
-        font-size: 28px;
-        font-weight: 800;
-        letter-spacing: 0.08em;
-        color: #f8fafc;
-        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.75);
-        opacity: 0;
-        z-index: 34;
-      }
-
-      #elder-lantern {
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(circle at 18% 58%, rgba(251, 146, 60, 0.22), transparent 36%);
-        mix-blend-mode: screen;
-        opacity: 0.4;
-        pointer-events: none;
-      }
-
-      #ritual-glow {
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(circle at 50% 58%, rgba(239, 68, 68, 0.42), transparent 55%);
-        mix-blend-mode: screen;
-        opacity: 0;
-        pointer-events: none;
-      }
-
-      #flash-fx {
+      #flash-white {
         position: absolute;
         inset: 0;
         background: #ffffff;
         opacity: 0;
-        z-index: 42;
+        z-index: 65;
         pointer-events: none;
       }
-
-      #red-flash-fx {
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(circle, rgba(220, 38, 38, 0.45), rgba(127, 29, 29, 0.85));
-        opacity: 0;
-        z-index: 41;
-        pointer-events: none;
-      }
-
-      .subtitle-wrap {
-        position: absolute;
-        left: 160px;
-        right: 160px;
-        bottom: 42px;
-        height: 92px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 45;
-        pointer-events: none;
-      }
-
-      .sub-line {
-        position: absolute;
-        padding: 12px 34px;
-        border-radius: 14px;
-        background: rgba(5, 5, 10, 0.82);
-        border: 1px solid rgba(248, 113, 113, 0.35);
-        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.9);
-        font-size: 34px;
-        font-weight: 800;
-        line-height: 1.35;
-        text-align: center;
-        color: #f8fafc;
-        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
-        opacity: 0;
-      }
-
-      .sub-line .hl {
-        color: #f87171;
-      }
-
-      .bar-top,
-      .bar-bot {
-        position: absolute;
-        left: 0;
-        right: 0;
-        height: 22px;
-        background: #000000;
-        z-index: 50;
-      }
-      .bar-top { top: 0; }
-      .bar-bot { bottom: 0; }
 
       #blackout {
         position: absolute;
         inset: 0;
-        background: #000;
+        background: #000000;
         opacity: 0;
-        z-index: 48;
+        z-index: 66;
         pointer-events: none;
       }
     </style>
@@ -438,116 +340,188 @@
       data-width="1920"
       data-height="1080"
     >
-      <!-- INTRO BG: Haunted Graveyard -->
-      <div class="layer" id="layer-graveyard">
-        <img class="full-img" id="img-graveyard" src="assets/scenes/bg_intro_graveyard.jpg" alt="Haunted Graveyard" />
-        <div class="intro-scrim"></div>
-      </div>
+      <!-- SHOT 1: CONTENT WARNING (0.0s - 2.5s) -->
+      <section class="shot" id="shot-warning">
+        <div class="cw-title">CONTENT WARNING</div>
+        <div class="cw-body">
+          This channel features horror animations intended for mature audiences (Ages 16+).<br />
+          Videos contain dark psychological themes, jumpscares, animated blood, and disturbing imagery.<br />
+          Viewer discretion is strongly advised.
+        </div>
+      </section>
 
-      <!-- INTRO FLASHBACK 1: Terrified Traveler + Animated Moth -->
-      <div class="layer" id="layer-traveler">
-        <img class="full-img" id="img-traveler" src="assets/scenes/flash_traveler.jpg" alt="Scared Traveler" />
-        <div class="intro-scrim"></div>
-        <div id="moth-wrap">
-          <svg viewBox="0 0 120 90" width="110" height="90">
-            <g id="moth-wings" transform-origin="60 45">
-              <path d="M58 42 C32 10, 4 18, 12 46 C18 66, 42 64, 58 50 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="2" />
-              <path d="M62 42 C88 10, 116 18, 108 46 C102 66, 78 64, 62 50 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="2" />
-              <circle cx="32" cy="38" r="5" fill="#f87171" opacity="0.7" />
-              <circle cx="88" cy="38" r="5" fill="#f87171" opacity="0.7" />
+      <!-- SHOT 2 & 3: COLD OPEN CABIN HALLWAY + ANIMATED ROHAN + DOORWAY ENTITY (2.5s - 7.5s) -->
+      <section class="shot" id="shot-cabin">
+        <img class="bg-img" id="img-cabin" src="assets/scenes/bg_cabin_dark.jpg" alt="Dark Cabin Hallway" />
+        <div id="cabin-lantern-glow"></div>
+
+        <!-- Creeping Shadow Figure in Ajar Doorway -->
+        <svg id="door-entity" viewBox="0 0 240 380">
+          <path d="M88 46 L72 6 L102 36 Z" fill="#050509" />
+          <path d="M152 46 L168 6 L138 36 Z" fill="#050509" />
+          <ellipse cx="120" cy="64" rx="34" ry="40" fill="#050509" />
+          <path d="M48 375 L64 140 C68 104, 92 98, 120 98 C148 98, 172 104, 176 140 L194 375 Z" fill="#050509" />
+          <!-- Reaching Clawed Arm -->
+          <path id="entity-arm" d="M68 145 L22 215 L12 245 L32 238 L44 210 L82 175 Z" fill="#050509" />
+          <!-- Glowing Red Eyes -->
+          <ellipse cx="106" cy="60" rx="6" ry="3.5" fill="#ef4444" />
+          <ellipse cx="134" cy="60" rx="6" ry="3.5" fill="#ef4444" />
+        </svg>
+
+        <div id="rohan-cabin-wrap">
+          <canvas id="rohan-cabin-canvas" width="880" height="880"></canvas>
+        </div>
+        <div class="scrim-vignette"></div>
+      </section>
+
+      <!-- SHOT 4: BLACK SCREEN CHANNEL EMBLEM BUMPER (7.5s - 10.2s) -->
+      <section class="shot" id="shot-bumper">
+        <svg id="bumper-lantern" viewBox="0 0 200 220">
+          <line x1="100" y1="0" x2="100" y2="34" stroke="#78350f" stroke-width="6" />
+          <circle cx="100" cy="40" r="10" fill="none" stroke="#f97316" stroke-width="5" />
+          <path d="M62 56 L138 56 L152 78 L48 78 Z" fill="#1c1917" stroke="#f97316" stroke-width="4" />
+          <path d="M54 78 L146 78 L136 168 L64 168 Z" fill="#ea580c" stroke="#1c1917" stroke-width="5" />
+          <ellipse id="lantern-flame" cx="100" cy="124" rx="22" ry="32" fill="#fef08a" />
+          <path d="M78 106 L94 118 L78 124 Z" fill="#1c1917" />
+          <path d="M122 106 L106 118 L122 124 Z" fill="#1c1917" />
+          <path d="M74 142 Q100 160 126 142 Q100 150 74 142 Z" fill="#1c1917" />
+          <rect x="54" y="168" width="92" height="18" rx="6" fill="#1c1917" stroke="#f97316" stroke-width="3" />
+        </svg>
+        <div id="bumper-brand">NIGHT LANTERN</div>
+      </section>
+
+      <!-- SHOT 5: VALLEY ESTABLISHING + ARTICULATED WALKING HIKERS (10.2s - 13.8s) -->
+      <section class="shot" id="shot-valley">
+        <img class="bg-img" id="img-valley" src="assets/scenes/scene_sikkim_hills.jpg" alt="Himalayan Valley" />
+        <svg id="walkers-svg" viewBox="0 0 1920 1080">
+          <!-- Articulated Hiker 1 -->
+          <g id="walker-1" transform="translate(860, 560) scale(0.95)">
+            <g id="w1-leg-l"><rect x="-12" y="88" width="14" height="72" rx="6" fill="#1e293b" /></g>
+            <g id="w1-leg-r"><rect x="4" y="88" width="14" height="72" rx="6" fill="#0f172a" /></g>
+            <rect x="-22" y="18" width="20" height="58" rx="8" fill="#334155" />
+            <rect x="-14" y="14" width="38" height="78" rx="12" fill="#3f3f46" stroke="#09090b" stroke-width="3" />
+            <g id="w1-arm"><rect x="8" y="22" width="12" height="58" rx="6" fill="#52525b" /></g>
+            <circle cx="6" cy="-10" r="22" fill="#b47b56" stroke="#09090b" stroke-width="3" />
+            <path d="M-16 -14 C-14 -36, 26 -36, 28 -12 C18 -20, -4 -20, -16 -14 Z" fill="#09090b" />
+          </g>
+          <!-- Articulated Hiker 2 (Kabir with Backpack) -->
+          <g id="walker-2" transform="translate(970, 575) scale(0.90)">
+            <g id="w2-leg-l"><rect x="-12" y="88" width="14" height="72" rx="6" fill="#1e293b" /></g>
+            <g id="w2-leg-r"><rect x="4" y="88" width="14" height="72" rx="6" fill="#0f172a" /></g>
+            <rect x="-24" y="18" width="22" height="58" rx="8" fill="#166534" />
+            <rect x="-14" y="14" width="38" height="78" rx="12" fill="#4d7c0f" stroke="#09090b" stroke-width="3" />
+            <g id="w2-arm"><rect x="8" y="22" width="12" height="58" rx="6" fill="#65a30d" /></g>
+            <circle cx="6" cy="-10" r="22" fill="#c0845d" stroke="#09090b" stroke-width="3" />
+            <circle cx="6" cy="-12" r="24" fill="none" stroke="#09090b" stroke-width="4" />
+          </g>
+        </svg>
+        <div class="scrim-vignette"></div>
+      </section>
+
+      <!-- SHOT 6: 2-CHARACTER MEDIUM DIALOGUE (13.8s - 16.4s) -->
+      <section class="shot" id="shot-dialogue">
+        <img class="bg-img" id="img-dlg-bg" src="assets/scenes/bg_intro_graveyard.jpg" alt="Dusk Pine Trail" style="filter: brightness(1.25) sepia(0.25);" />
+        <div id="rohan-dlg-wrap">
+          <canvas id="rohan-dlg-canvas" width="880" height="880"></canvas>
+        </div>
+        <!-- Animated Cel-Shaded SVG Character 2: Kabir -->
+        <svg id="kabir-svg-wrap" viewBox="0 0 500 620">
+          <g id="kabir-body">
+            <path d="M90 620 L118 390 C130 350, 185 338, 250 338 C315 338, 370 350, 382 390 L410 620 Z" fill="#3f6212" stroke="#09090b" stroke-width="6" />
+            <path d="M205 340 L250 420 L295 340 Z" fill="#1e293b" stroke="#09090b" stroke-width="4" />
+            <!-- Gesturing Arm -->
+            <g id="kabir-arm" transform-origin="130 420">
+              <path d="M115 410 L55 470 L95 510 L145 455 Z" fill="#4d7c0f" stroke="#09090b" stroke-width="5" />
+              <circle cx="62" cy="488" r="24" fill="#c6865c" stroke="#09090b" stroke-width="4" />
             </g>
-            <ellipse cx="60" cy="46" rx="5" ry="18" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.5" />
-          </svg>
+          </g>
+          <g id="kabir-head" transform-origin="250 340">
+            <rect x="220" y="295" width="60" height="65" fill="#b4754d" stroke="#09090b" stroke-width="5" />
+            <ellipse cx="250" cy="210" rx="84" ry="102" fill="#c6865c" stroke="#09090b" stroke-width="6" />
+            <!-- Curly Dark Hair -->
+            <path d="M158 185 C150 110, 200 72, 256 76 C318 76, 355 120, 342 185 C325 140, 290 132, 250 135 C208 132, 174 142, 158 185 Z" fill="#18181b" stroke="#09090b" stroke-width="5" />
+            <!-- Glasses -->
+            <rect x="184" y="182" width="54" height="36" rx="8" fill="rgba(255,255,255,0.12)" stroke="#09090b" stroke-width="6" />
+            <rect x="262" y="182" width="54" height="36" rx="8" fill="rgba(255,255,255,0.12)" stroke="#09090b" stroke-width="6" />
+            <line x1="238" y1="198" x2="262" y2="198" stroke="#09090b" stroke-width="5" />
+            <!-- Animated Pupils & Blinks -->
+            <g id="kabir-eyes">
+              <circle cx="212" cy="200" r="6" fill="#09090b" />
+              <circle cx="288" cy="200" r="6" fill="#09090b" />
+            </g>
+            <!-- Nose & Mouth -->
+            <path d="M248 205 L242 242 L258 245" fill="none" stroke="#09090b" stroke-width="4" stroke-linecap="round" />
+            <ellipse id="kabir-mouth" cx="250" cy="272" rx="18" ry="6" fill="#7f1d1d" stroke="#09090b" stroke-width="4" />
+          </g>
+        </svg>
+        <div class="scrim-vignette"></div>
+      </section>
+
+      <!-- SHOT 7: COMIC SPLIT-PANEL + ELDER WARNING + THOUGHT BUBBLE (16.4s - 20.6s) -->
+      <section class="shot" id="shot-split">
+        <div id="split-left">
+          <img class="bg-img" id="img-split-l" src="assets/scenes/flash_traveler.jpg" alt="Anxious Hiker" style="object-position: 75% 35%;" />
         </div>
-      </div>
-
-      <!-- INTRO FLASHBACK 2: Kaali Daayan Circular Lens -->
-      <div class="layer" id="layer-entity-bg">
-        <img class="full-img" id="img-entity-full" src="assets/scenes/flash_entity.jpg" alt="Kaali Daayan BG" style="filter: blur(8px) brightness(0.45);" />
-        <div class="intro-scrim"></div>
-      </div>
-      <div id="entity-lens-wrap">
-        <img id="entity-lens-img" src="assets/scenes/flash_entity.jpg" alt="Kaali Daayan Reveal" />
-        <div id="entity-aura"></div>
-        <div class="lens-glare"></div>
-      </div>
-
-      <!-- HOST ARAV (Multi-Pose Split Head/Torso Puppet Rig) -->
-      <div id="host-wrap">
-        <canvas id="host-canvas" width="880" height="880"></canvas>
-      </div>
-
-      <!-- SUBSCRIBE + BELL CTA -->
-      <div id="sub-cta">
-        <div class="yt-icon"><div class="yt-play"></div></div>
-        <div class="sub-btn-pill">
-          <div class="sub-state" id="sub-state-red">SUBSCRIBE</div>
-          <div class="sub-state" id="sub-state-done">SUBSCRIBED</div>
+        <div id="split-right">
+          <img class="bg-img" id="img-split-r" src="assets/scenes/scene_elder_warn.jpg" alt="Elder Warning" />
         </div>
-        <div id="bell-wrap">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="#facc15">
-            <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
-          </svg>
+        <div id="split-divider"></div>
+        <div id="thought-bubble">
+          <img class="bg-img" src="assets/scenes/scene_ritual_circle.jpg" alt="Cursed Ritual Stones" />
         </div>
-      </div>
+      </section>
 
-      <!-- BUMPER: Blood Moon Logo -->
-      <div class="layer" id="layer-bumper">
-        <img class="full-img" id="img-bloodmoon" src="assets/scenes/bg_bloodmoon.jpg" alt="Blood Moon" />
-        <div id="bumper-title-wrap">
-          <div class="bumper-kicker" id="b-kicker">रात का साया</div>
-          <div class="bumper-logo" id="b-logo">RAAT KA SAAYA</div>
-          <div class="bumper-sub" id="b-sub">सच्ची डरावनी कहानियाँ • 2019</div>
+      <!-- SHOT 8: SUNSET-TO-BLOOD-RED NIGHT SILHOUETTE TRANSITION (20.6s - 24.5s) -->
+      <section class="shot" id="shot-night">
+        <img class="bg-img" id="img-night-moon" src="assets/scenes/bg_bloodmoon.jpg" alt="Blood Moon Night" />
+        <div id="night-tint"></div>
+        <svg id="night-walkers-svg" viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:1920px;height:1080px;">
+          <g id="nw-1" transform="translate(860, 660) scale(0.75)">
+            <rect x="-12" y="14" width="32" height="72" rx="10" fill="#050509" />
+            <circle cx="4" cy="-8" r="18" fill="#050509" />
+            <rect id="nw1-ll" x="-10" y="84" width="12" height="60" rx="5" fill="#050509" />
+            <rect id="nw1-lr" x="4" y="84" width="12" height="60" rx="5" fill="#050509" />
+          </g>
+          <g id="nw-2" transform="translate(940, 670) scale(0.72)">
+            <rect x="-12" y="14" width="32" height="72" rx="10" fill="#050509" />
+            <circle cx="4" cy="-8" r="18" fill="#050509" />
+            <rect id="nw2-ll" x="-10" y="84" width="12" height="60" rx="5" fill="#050509" />
+            <rect id="nw2-lr" x="4" y="84" width="12" height="60" rx="5" fill="#050509" />
+          </g>
+        </svg>
+        <div class="scrim-vignette"></div>
+      </section>
+
+      <!-- SHOT 9: OVER-THE-SHOULDER FLASHLIGHT + KAALI DAAYAN JUMPSCARE (24.5s - 30.2s) -->
+      <section class="shot" id="shot-climax">
+        <img class="bg-img" id="img-ritual-bg" src="assets/scenes/scene_ritual_circle.jpg" alt="Cursed Ritual Stones" />
+        <div id="flashlight-cone"></div>
+        <!-- Over-the-shoulder protagonist silhouette -->
+        <svg id="ots-silhouette" viewBox="0 0 400 400">
+          <path d="M20 400 L60 220 C90 175, 190 175, 240 230 L280 400 Z" fill="#06070c" />
+          <ellipse cx="145" cy="128" rx="64" ry="74" fill="#06070c" />
+        </svg>
+        <div id="daayan-jumpscare">
+          <img class="bg-img" id="img-daayan" src="assets/scenes/flash_entity.jpg" alt="Kaali Daayan Jumpscare" style="object-position: 72% 28%;" />
         </div>
-      </div>
-
-      <!-- STORY SCENE 1: Misty Himalayan Valley -->
-      <div class="layer" id="layer-hills">
-        <img class="full-img" id="img-hills" src="assets/scenes/scene_sikkim_hills.jpg" alt="Himalayan Valley" />
-        <div class="story-scrim"></div>
-      </div>
-
-      <!-- STORY SCENE 2: Village Elder Warning -->
-      <div class="layer" id="layer-elder">
-        <img class="full-img" id="img-elder" src="assets/scenes/scene_elder_warn.jpg" alt="Village Elder" />
-        <div id="elder-lantern"></div>
-        <div class="story-scrim"></div>
-      </div>
-
-      <!-- STORY SCENE 3: Cursed Ritual Stone Circle -->
-      <div class="layer" id="layer-ritual">
-        <img class="full-img" id="img-ritual" src="assets/scenes/scene_ritual_circle.jpg" alt="Ritual Stones" />
-        <div id="ritual-glow"></div>
-        <div class="story-scrim"></div>
-      </div>
+        <div class="scrim-vignette"></div>
+      </section>
 
       <!-- Deterministic Mist & Ember FX -->
       <canvas id="fx-canvas" width="1920" height="1080"></canvas>
 
-      <!-- Story Watermark & Location Badge -->
-      <div id="watermark">
-        <div class="wm-title">RAAT KA SAAYA</div>
-        <div class="wm-sub">TRUE HORROR</div>
+      <!-- Top-Right Corner Watermark (Visible after Bumper) -->
+      <div id="corner-wm">
+        <svg width="46" height="46" viewBox="0 0 200 220" style="filter: drop-shadow(0 0 12px rgba(249,115,22,0.85));">
+          <path d="M62 56 L138 56 L152 78 L48 78 Z" fill="#1c1917" stroke="#f97316" stroke-width="6" />
+          <path d="M54 78 L146 78 L136 168 L64 168 Z" fill="#ea580c" stroke="#1c1917" stroke-width="6" />
+          <ellipse cx="100" cy="124" rx="22" ry="30" fill="#fef08a" />
+        </svg>
+        <div class="wm-name">Night Lantern</div>
       </div>
-      <div id="loc-badge">उत्तराखंड घाटी • 2019</div>
 
-      <div id="red-flash-fx"></div>
-      <div id="flash-fx"></div>
+      <div id="flash-white"></div>
       <div id="blackout"></div>
-
-      <!-- Cinematic Hindi Subtitles -->
-      <div class="subtitle-wrap">
-        <div class="sub-line" id="sub-1">आज की ये कहानी सुनकर शायद आप रात को <span class="hl">लाइट बंद करने</span> से भी डरें।</div>
-        <div class="sub-line" id="sub-2">एक सुनसान घाटी में, दो दोस्तों का सामना हुआ एक <span class="hl">ऐसे साये</span> से...</div>
-        <div class="sub-line" id="sub-3">...जो किसी की <span class="hl">रूह भी निगल</span> सकता था।</div>
-        <div class="sub-line" id="sub-4">ऐसी सच्ची डरावनी कहानियों के लिए <span class="hl">अभी सब्सक्राइब</span> करें!</div>
-        <div class="sub-line" id="sub-5">साल <span class="hl">2019</span>...</div>
-        <div class="sub-line" id="sub-6">कोहरे से ढके इस गाँव के बुज़ुर्गों की <span class="hl">एक ही चेतावनी</span> थी —</div>
-        <div class="sub-line" id="sub-7">रात होने पर, पत्थर के घेरे के पास... <span class="hl">कभी मत जाना।</span></div>
-      </div>
-
-      <div class="bar-top"></div>
-      <div class="bar-bot"></div>
 
       <audio
         id="voiceover"
@@ -559,13 +533,10 @@
 
     <script>
       // =========================================================
-      // 1. MULTI-PART 2D HOST PUPPET RIG (Rhubarb Lip-Sync + Split Head/Torso + Warning Hand)
+      // 1. MULTI-POSE ROHAN/ARAV RIG (Rhubarb Lip-Sync + Split Head/Torso)
       // =========================================================
-      const hostCanvas = document.getElementById("host-canvas");
-      const hostCtx = hostCanvas.getContext("2d");
       const SZ = 880;
-      const NECK_Y = 530; // split torso vs head below chin/jaw
-
+      const NECK_Y = 530;
       const hostSources = {
         closed: "assets/scenes/host_closed.jpg",
         open: "assets/scenes/host_open.jpg",
@@ -584,19 +555,13 @@
         ctx.drawImage(img, 0, 0, SZ, SZ);
         const frame = ctx.getImageData(0, 0, SZ, SZ);
         const d = frame.data;
-
         for (let i = 0; i < d.length; i += 4) {
-          const r = d[i];
-          const g = d[i + 1];
-          const b = d[i + 2];
+          const r = d[i], g = d[i + 1], b = d[i + 2];
           const maxRB = r > b ? r : b;
           const greenDiff = g - maxRB;
-
-          if (greenDiff > 52 && g > 95) {
-            d[i + 3] = 0;
-          } else if (greenDiff > 16 && g > 75) {
-            const alpha = 1 - (greenDiff - 16) / 36;
-            d[i + 3] = Math.max(0, Math.min(255, Math.round(alpha * 255)));
+          if (greenDiff > 52 && g > 95) d[i + 3] = 0;
+          else if (greenDiff > 16 && g > 75) {
+            d[i + 3] = Math.max(0, Math.min(255, Math.round((1 - (greenDiff - 16) / 36) * 255)));
             d[i + 1] = Math.min(g, maxRB + 6);
           }
         }
@@ -616,268 +581,225 @@
 
       Object.entries(hostSources).forEach(([key, src]) => {
         const im = new Image();
-        im.onload = () => {
-          ensureKeyed(key);
-          if (key === "closed") drawHostAtTime(0);
-        };
+        im.onload = () => ensureKeyed(key);
         im.src = src;
         rawImgs[key] = im;
       });
 
-      function isBlinkingAt(t) {
-        const blinkTimes = [2.35, 5.75, 9.45, 13.75];
-        return blinkTimes.some((bt) => t >= bt && t <= bt + 0.15);
-      }
-
-      function isWarnGestureAt(t) {
-        return (t >= 5.55 && t <= 11.45) || (t >= 12.55 && t <= 15.95);
-      }
-
       function getMouthLevelAt(t) {
-        if (t > 16.25) return 0;
         const arr = window.LIPSYNC_FRAMES || [];
         if (arr.length > 0) {
           const idx = Math.max(0, Math.min(arr.length - 1, Math.floor(t * 30)));
           return arr[idx];
         }
-        if (t < 0.15 || t > 16.0) return 0;
-        const s = Math.sin(t * 22.0);
-        return s > 0.45 ? 2 : (s > -0.2 ? 1 : 0);
+        return Math.sin(t * 20) > 0.1 ? 1 : 0;
       }
 
-      function drawHostAtTime(t) {
-        const warnMode = isWarnGestureAt(t);
-        const blink = isBlinkingAt(t);
-        const mouthLvl = getMouthLevelAt(t);
-
+      function drawRohanToCanvas(ctx, t, warnMode, flipX, listenOnly) {
+        const blink = [3.1, 4.9, 14.3, 15.7].some((bt) => t >= bt && t <= bt + 0.15);
+        const mouthLvl = listenOnly ? 0 : getMouthLevelAt(t);
         const torsoKey = warnMode ? "warn" : "closed";
-        let headKey = "closed";
-        if (blink) {
-          headKey = "blink";
-        } else if (mouthLvl === 2) {
-          headKey = "wide";
-        } else if (mouthLvl === 1) {
-          headKey = "open";
-        } else if (warnMode && mouthLvl === 0) {
-          headKey = "closed";
-        }
+        const headKey = blink ? "blink" : (mouthLvl === 2 ? "wide" : (mouthLvl === 1 ? "open" : "closed"));
 
         const torsoBuf = ensureKeyed(torsoKey) || ensureKeyed("closed");
         const headBuf = ensureKeyed(headKey) || ensureKeyed("closed");
         if (!torsoBuf || !headBuf) return;
 
-        hostCtx.clearRect(0, 0, SZ, SZ);
-
-        // 1. Torso + Raised Warning Arm (clip out static head box x:270..615, y:0..522 so rotated head never double-draws)
-        const breathY = Math.sin(t * 2.2) * 4.5;
-        const armJitter = warnMode ? Math.sin(t * 6.5) * 3.0 : 0;
-        const leanX = warnMode ? 10 + Math.sin(t * 3.0) * 3.0 : Math.sin(t * 1.1) * 4.0;
-        hostCtx.save();
-        hostCtx.beginPath();
-        hostCtx.rect(0, 518, SZ, SZ - 518);
-        if (warnMode) {
-          // Include raised hand/finger on left (x < 270, y >= 360)
-          hostCtx.rect(0, 350, 270, 175);
+        ctx.clearRect(0, 0, SZ, SZ);
+        ctx.save();
+        if (flipX) {
+          ctx.translate(SZ, 0);
+          ctx.scale(-1, 1);
         }
-        hostCtx.clip();
-        hostCtx.drawImage(torsoBuf, leanX * 0.4, breathY + armJitter, SZ, SZ);
-        hostCtx.restore();
 
-        // 2. Head Rig (central head box x:270..615, y:0..535 rotated around neck pivot)
-        const headTilt =
-          Math.sin(t * 1.55) * 0.042 +
-          (warnMode ? -0.025 : 0) +
-          (mouthLvl > 0 ? Math.sin(t * 9.5) * 0.015 : 0);
+        const breathY = Math.sin(t * 3.0) * 4.5;
+        const armJitter = warnMode ? Math.sin(t * 7.0) * 3.5 : 0;
+        const leanX = warnMode ? 10 : Math.sin(t * 1.6) * 4.0;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 518, SZ, SZ - 518);
+        if (warnMode) ctx.rect(0, 350, 270, 175);
+        ctx.clip();
+        ctx.drawImage(torsoBuf, leanX * 0.4, breathY + armJitter, SZ, SZ);
+        ctx.restore();
+
+        const headTilt = Math.sin(t * 2.1) * 0.05 + (warnMode ? -0.03 : 0);
         const speechNodY = mouthLvl === 2 ? 4.0 : (mouthLvl === 1 ? 2.0 : 0);
+        ctx.save();
+        ctx.translate(SZ * 0.5 + leanX, NECK_Y + breathY + speechNodY);
+        ctx.rotate(headTilt);
+        ctx.drawImage(headBuf, 270, 0, 345, NECK_Y + 12, 270 - SZ * 0.5, -NECK_Y, 345, NECK_Y + 12);
+        ctx.restore();
 
-        hostCtx.save();
-        hostCtx.translate(SZ * 0.5 + leanX, NECK_Y + breathY + speechNodY);
-        hostCtx.rotate(headTilt);
-        hostCtx.drawImage(
-          headBuf,
-          270, 0, 345, NECK_Y + 12,
-          270 - SZ * 0.5, -NECK_Y, 345, NECK_Y + 12
-        );
-        hostCtx.restore();
+        ctx.restore();
       }
 
+      const rohanCabinCtx = document.getElementById("rohan-cabin-canvas").getContext("2d");
+      const rohanDlgCtx = document.getElementById("rohan-dlg-canvas").getContext("2d");
+
       // =========================================================
-      // 2. DETERMINISTIC MIST, EMBER & MOTH WING ANIMATION
+      // 2. PROCEDURAL PUPPET ANIMATION ENGINE (Walkers, Kabir, Particles)
       // =========================================================
       const fxCanvas = document.getElementById("fx-canvas");
       const fxCtx = fxCanvas.getContext("2d");
-      const mothWings = document.getElementById("moth-wings");
-
-      const particles = Array.from({ length: 64 }, (_, i) => {
+      const particles = Array.from({ length: 56 }, (_, i) => {
         const s1 = Math.sin(i * 12.9898) * 43758.5453;
         const s2 = Math.sin(i * 78.233) * 43758.5453;
-        const r1 = s1 - Math.floor(s1);
-        const r2 = s2 - Math.floor(s2);
         return {
-          x0: r1 * 1920,
-          y0: r2 * 1080,
-          vx: 20 + (i % 7) * 9,
-          vy: -18 - (i % 5) * 7,
-          size: 1.8 + (i % 4) * 1.3,
+          x0: (s1 - Math.floor(s1)) * 1920,
+          y0: (s2 - Math.floor(s2)) * 1080,
+          vx: 18 + (i % 6) * 8,
+          vy: -14 - (i % 5) * 6,
+          size: 1.6 + (i % 4) * 1.2,
           phase: i * 0.7,
         };
       });
 
-      function drawFXAtTime(t) {
+      function animateWalkers(t) {
+        // Walking stride cycle in Shot 5 (10.2s - 13.8s)
+        if (t >= 10.0 && t <= 14.0) {
+          const dt = t - 10.2;
+          const stride = Math.sin(t * 9.5) * 18;
+          const bob = Math.abs(Math.sin(t * 9.5)) * 6;
+          document.getElementById("walker-1").setAttribute("transform", `translate(${(830 + dt * 42).toFixed(1)}, ${(555 - bob).toFixed(1)}) scale(0.95)`);
+          document.getElementById("walker-2").setAttribute("transform", `translate(${(945 + dt * 40).toFixed(1)}, ${(570 - bob * 0.9).toFixed(1)}) scale(0.90)`);
+          document.getElementById("w1-leg-l").setAttribute("transform", `rotate(${stride.toFixed(1)} 0 88)`);
+          document.getElementById("w1-leg-r").setAttribute("transform", `rotate(${(-stride).toFixed(1)} 0 88)`);
+          document.getElementById("w1-arm").setAttribute("transform", `rotate(${(-stride * 0.8).toFixed(1)} 10 24)`);
+          document.getElementById("w2-leg-l").setAttribute("transform", `rotate(${(-stride).toFixed(1)} 0 88)`);
+          document.getElementById("w2-leg-r").setAttribute("transform", `rotate(${stride.toFixed(1)} 0 88)`);
+          document.getElementById("w2-arm").setAttribute("transform", `rotate(${(stride * 0.8).toFixed(1)} 10 24)`);
+        }
+        // Kabir SVG talking/blinking/gesturing in Shot 6 (13.8s - 16.4s)
+        if (t >= 13.6 && t <= 16.6) {
+          const kHeadTilt = Math.sin(t * 2.6) * 4.5;
+          const kArmRot = -18 + Math.sin(t * 4.5) * 12;
+          const kMouth = getMouthLevelAt(t);
+          const kBlink = (t >= 14.8 && t <= 14.95);
+          document.getElementById("kabir-head").setAttribute("transform", `rotate(${kHeadTilt.toFixed(2)} 250 340)`);
+          document.getElementById("kabir-arm").setAttribute("transform", `rotate(${kArmRot.toFixed(2)} 130 420)`);
+          document.getElementById("kabir-eyes").setAttribute("transform", `scale(1, ${kBlink ? "0.1" : "1"})`);
+          document.getElementById("kabir-mouth").setAttribute("ry", kMouth === 2 ? "14" : (kMouth === 1 ? "9" : "4"));
+        }
+        // Night silhouette walkers in Shot 8 (20.6s - 24.5s)
+        if (t >= 20.4 && t <= 24.7) {
+          const dt = t - 20.6;
+          const stride = Math.sin(t * 8.0) * 16;
+          document.getElementById("nw-1").setAttribute("transform", `translate(${(840 + dt * 36).toFixed(1)}, 660) scale(0.75)`);
+          document.getElementById("nw-2").setAttribute("transform", `translate(${(920 + dt * 34).toFixed(1)}, 670) scale(0.72)`);
+          document.getElementById("nw1-ll").setAttribute("transform", `rotate(${stride.toFixed(1)} 0 84)`);
+          document.getElementById("nw1-lr").setAttribute("transform", `rotate(${(-stride).toFixed(1)} 0 84)`);
+          document.getElementById("nw2-ll").setAttribute("transform", `rotate(${(-stride).toFixed(1)} 0 84)`);
+          document.getElementById("nw2-lr").setAttribute("transform", `rotate(${stride.toFixed(1)} 0 84)`);
+        }
+      }
+
+      function drawFX(t) {
         fxCtx.clearRect(0, 0, 1920, 1080);
+        if (t < 2.5 || (t >= 7.5 && t < 10.2)) return; // Pure clean black for Warning & Bumper
 
-        // Animate flying moth wing flap deterministically
-        if (mothWings && t >= 5.3 && t <= 10.4) {
-          const flap = 0.32 + 0.68 * Math.abs(Math.sin(t * 28.0));
-          mothWings.setAttribute("transform", `translate(60,45) scale(${flap.toFixed(3)}, 1) translate(-60,-45)`);
-        }
-
-        let color = "180, 215, 255";
-        let alphaMul = 0.45;
-        if (t >= 10.0 && t < 19.3) {
-          color = "248, 113, 113";
-          alphaMul = 0.68;
-        } else if (t >= 26.2) {
-          color = "239, 68, 68";
-          alphaMul = 0.75;
-        }
+        const isRed = t >= 20.6;
+        const col = isRed ? "248, 113, 113" : "186, 230, 253";
+        const alpha = isRed ? 0.62 : 0.42;
 
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
-          const x = (p.x0 + p.vx * t + Math.sin(t * 1.3 + p.phase) * 26) % 1920;
+          const x = (p.x0 + p.vx * t + Math.sin(t * 1.4 + p.phase) * 20) % 1920;
           const y = ((p.y0 + p.vy * t) % 1080 + 1080) % 1080;
-          const pulse = 0.4 + 0.6 * Math.abs(Math.sin(t * 2.2 + p.phase));
+          const pulse = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.1 + p.phase));
           fxCtx.beginPath();
           fxCtx.arc(x, y, p.size, 0, Math.PI * 2);
-          fxCtx.fillStyle = `rgba(${color}, ${(pulse * alphaMul).toFixed(3)})`;
+          fxCtx.fillStyle = `rgba(${col}, ${(pulse * alpha).toFixed(3)})`;
           fxCtx.fill();
         }
-
-        // Foreground drifting fog layer
-        const mistShift = Math.sin(t * 0.55) * 140;
-        const grad = fxCtx.createLinearGradient(0, 720, 0, 1080);
-        grad.addColorStop(0, "rgba(15, 23, 42, 0)");
-        grad.addColorStop(1, t >= 16.2 && t < 19.3 ? "rgba(127, 29, 29, 0.36)" : "rgba(15, 23, 42, 0.46)");
-        fxCtx.fillStyle = grad;
-        fxCtx.fillRect(mistShift - 160, 720, 2240, 360);
       }
 
       // =========================================================
-      // 3. MASTER 30.2s GSAP HORROR TIMELINE
+      // 3. MASTER 30.2s SCARY PUMPKIN MULTI-SHOT TIMELINE
       // =========================================================
       const tl = gsap.timeline({
         paused: true,
         onUpdate: () => {
           const t = tl.time();
-          drawHostAtTime(t);
-          drawFXAtTime(t);
+          if (t >= 2.4 && t <= 7.6) drawRohanToCanvas(rohanCabinCtx, t, t >= 3.0, false, false);
+          if (t >= 13.7 && t <= 16.5) drawRohanToCanvas(rohanDlgCtx, t, false, false, true);
+          animateWalkers(t);
+          drawFX(t);
         },
       });
 
       tl.set("#root", { opacity: 1 }, 0);
       tl.to({}, { duration: 30.2 }, 0);
 
-      // --- SCENE 0 (0.0s - 5.6s): Graveyard BG + Arav Host Entrance ---
-      tl.fromTo("#layer-graveyard", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 0);
-      tl.fromTo("#img-graveyard", { scale: 1.02, x: 0 }, { scale: 1.11, x: -24, duration: 6.0, ease: "none" }, 0);
-      tl.fromTo("#host-wrap", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0);
+      // --- SHOT 1 (0.0s - 2.5s): CONTENT WARNING ---
+      tl.fromTo("#shot-warning", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 0);
+      tl.to("#shot-warning", { opacity: 0, duration: 0.25 }, 2.25);
 
-      // --- SCENE 1 (5.5s - 10.1s): Trembling Hiker + Flying Forest Moth ---
-      tl.fromTo("#layer-traveler", { opacity: 0 }, { opacity: 1, duration: 0.55, ease: "power2.out" }, 5.5);
-      tl.fromTo("#img-traveler", { scale: 1.02, x: 20 }, { scale: 1.11, x: -14, duration: 4.8, ease: "none" }, 5.5);
-      // Nervous shudder on hiker
-      for (let st = 6.2; st < 9.8; st += 0.28) {
-        tl.to("#img-traveler", { y: (st % 0.56 < 0.28 ? -4 : 4), duration: 0.14 }, st);
+      // --- SHOT 2 & 3 (2.5s - 7.5s): COLD OPEN CABIN + ROHAN + CREEPING ENTITY ---
+      tl.fromTo("#shot-cabin", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 2.45);
+      tl.fromTo("#img-cabin", { scale: 1.02 }, { scale: 1.15, duration: 3.1, ease: "none" }, 2.45);
+      tl.fromTo("#cabin-lantern-glow", { opacity: 0.3 }, { opacity: 0.9, duration: 0.4, repeat: 11, yoyo: true }, 2.5);
+      tl.fromTo("#rohan-cabin-wrap", { x: 180, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 2.5);
+
+      // Cut at 5.55s: Rohan exits right, camera punches into doorway as Shadow Entity creeps forward
+      tl.to("#rohan-cabin-wrap", { opacity: 0, x: 120, duration: 0.22 }, 5.45);
+      tl.to("#img-cabin", { scale: 1.75, x: -160, y: -40, duration: 1.9, ease: "power1.in" }, 5.55);
+      tl.fromTo("#door-entity", { opacity: 0, scale: 0.45, y: 30 }, { opacity: 0.96, scale: 1.18, y: 0, duration: 1.8, ease: "power1.in" }, 5.6);
+      tl.to("#entity-arm", { rotation: -12, duration: 0.9, repeat: 1, yoyo: true }, 5.6);
+      tl.to("#shot-cabin", { opacity: 0, duration: 0.15 }, 7.35);
+
+      // --- SHOT 4 (7.5s - 10.2s): BLACK SCREEN NIGHT LANTERN BUMPER ---
+      tl.fromTo("#shot-bumper", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 7.5);
+      tl.fromTo("#bumper-lantern", { scale: 0.65, rotation: -8 }, { scale: 1.05, rotation: 5, duration: 1.4, ease: "elastic.out(1, 0.45)" }, 7.52);
+      tl.to("#bumper-lantern", { rotation: -4, duration: 1.1, ease: "sine.inOut" }, 8.95);
+      tl.fromTo("#lantern-flame", { scaleY: 0.85 }, { scaleY: 1.15, duration: 0.2, repeat: 12, yoyo: true, transformOrigin: "center bottom" }, 7.55);
+      tl.fromTo("#bumper-brand", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45 }, 7.75);
+      tl.to("#shot-bumper", { opacity: 0, duration: 0.25 }, 9.95);
+
+      // Activate Top-Right Channel Watermark for rest of video
+      tl.fromTo("#corner-wm", { opacity: 0 }, { opacity: 0.92, duration: 0.3 }, 10.2);
+
+      // --- SHOT 5 (10.2s - 13.8s): HIMALAYAN VALLEY + WALKING HIKERS ---
+      tl.fromTo("#shot-valley", { opacity: 0 }, { opacity: 1, duration: 0.28 }, 10.2);
+      tl.fromTo("#img-valley", { scale: 1.04, x: 30 }, { scale: 1.14, x: -30, duration: 3.7, ease: "none" }, 10.2);
+      tl.to("#shot-valley", { opacity: 0, duration: 0.2 }, 13.7);
+
+      // --- SHOT 6 (13.8s - 16.4s): 2-CHARACTER MEDIUM DIALOGUE ---
+      tl.fromTo("#shot-dialogue", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 13.75);
+      tl.fromTo("#img-dlg-bg", { scale: 1.05 }, { scale: 1.13, duration: 2.8, ease: "none" }, 13.75);
+      tl.to("#shot-dialogue", { opacity: 0, duration: 0.2 }, 16.25);
+
+      // --- SHOT 7 (16.4s - 20.6s): COMIC SPLIT-SCREEN + THOUGHT BUBBLE ---
+      tl.fromTo("#shot-split", { opacity: 0 }, { opacity: 1, duration: 0.22 }, 16.3);
+      tl.fromTo("#img-split-l", { scale: 1.04 }, { scale: 1.12, duration: 4.3, ease: "none" }, 16.3);
+      tl.fromTo("#img-split-r", { scale: 1.04, rotation: -0.6 }, { scale: 1.12, rotation: 0.8, duration: 4.3, ease: "none" }, 16.3);
+      tl.fromTo("#thought-bubble", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 17.4);
+      tl.to("#shot-split", { opacity: 0, duration: 0.22 }, 20.4);
+
+      // --- SHOT 8 (20.6s - 24.5s): SUNSET-TO-BLOOD-RED NIGHT SILHOUETTES ---
+      tl.fromTo("#shot-night", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 20.5);
+      tl.fromTo("#img-night-moon", { scale: 1.18 }, { scale: 1.04, duration: 4.0, ease: "none" }, 20.5);
+      tl.fromTo("#night-tint", { opacity: 0 }, { opacity: 0.85, duration: 3.4 }, 20.7);
+      tl.to("#shot-night", { opacity: 0, duration: 0.2 }, 24.35);
+
+      // --- SHOT 9 (24.5s - 30.2s): OVER-THE-SHOULDER FLASHLIGHT + KAALI DAAYAN JUMPSCARE ---
+      tl.fromTo("#shot-climax", { opacity: 0 }, { opacity: 1, duration: 0.22 }, 24.4);
+      tl.fromTo("#img-ritual-bg", { scale: 1.04 }, { scale: 1.18, duration: 2.8, ease: "none" }, 24.4);
+      tl.fromTo("#flashlight-cone", { opacity: 0, rotation: -12 }, { opacity: 0.9, rotation: 16, duration: 2.4, ease: "sine.inOut" }, 24.5);
+      tl.fromTo("#ots-silhouette", { x: -20 }, { x: 18, duration: 2.5, ease: "none" }, 24.4);
+
+      // Jumpscare lightning + Kaali Daayan lunge at 27.15s
+      tl.fromTo("#flash-white", { opacity: 0 }, { opacity: 0.78, duration: 0.06 }, 27.15);
+      tl.to("#flash-white", { opacity: 0, duration: 0.22 }, 27.21);
+      tl.fromTo("#daayan-jumpscare", { opacity: 0 }, { opacity: 1, duration: 0.08 }, 27.15);
+      tl.fromTo("#img-daayan", { scale: 1.0 }, { scale: 1.32, duration: 2.4, ease: "power2.in" }, 27.15);
+      // Camera horror shake
+      for (let st = 27.16; st < 29.2; st += 0.08) {
+        const amp = (st % 0.16 < 0.08) ? 14 : -14;
+        tl.to("#shot-climax", { x: amp, y: -amp * 0.5, duration: 0.04 }, st);
       }
-      tl.fromTo("#moth-wrap", { opacity: 0, x: 180, y: 90, scale: 0.7 }, { opacity: 0.92, x: -260, y: -110, scale: 1.25, duration: 4.2, ease: "sine.inOut" }, 5.6);
-      tl.to("#layer-graveyard", { opacity: 0, duration: 0.4 }, 5.8);
-
-      // --- SCENE 2 (10.0s - 16.2s): Lunging Kaali Daayan + Pulsing Aura + Subscribe ---
-      tl.fromTo("#flash-fx", { opacity: 0 }, { opacity: 0.6, duration: 0.06 }, 10.0);
-      tl.to("#flash-fx", { opacity: 0, duration: 0.28 }, 10.06);
-      tl.fromTo("#layer-entity-bg", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 10.0);
-      tl.to("#layer-traveler", { opacity: 0, duration: 0.25 }, 10.05);
-
-      tl.fromTo(
-        "#entity-lens-wrap",
-        { opacity: 0, scale: 0.72, rotation: -5 },
-        { opacity: 1, scale: 1, rotation: 0, duration: 0.48, ease: "back.out(1.4)" },
-        10.02
-      );
-      tl.fromTo("#entity-lens-img", { scale: 0.98, y: 12 }, { scale: 1.24, y: -18, duration: 6.0, ease: "power1.in" }, 10.02);
-      tl.fromTo("#entity-aura", { opacity: 0.1 }, { opacity: 0.95, duration: 0.65, repeat: 8, yoyo: true, ease: "sine.inOut" }, 10.1);
-
-      // Subscribe + Bell CTA Popup at 12.6s -> Subscribed at 13.5s
-      tl.fromTo(
-        "#sub-cta",
-        { opacity: 0, y: 40, scale: 0.85 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(1.7)" },
-        12.6
-      );
-      tl.to("#sub-cta", { scale: 0.94, duration: 0.08 }, 13.45);
-      tl.to("#sub-cta", { scale: 1.02, duration: 0.12 }, 13.53);
-      tl.to("#sub-state-red", { opacity: 0, duration: 0.06 }, 13.50);
-      tl.to("#sub-state-done", { opacity: 1, duration: 0.06 }, 13.50);
-      tl.to("#bell-wrap", { rotation: 18, duration: 0.09 }, 13.55);
-      tl.to("#bell-wrap", { rotation: -16, duration: 0.09 }, 13.64);
-      tl.to("#bell-wrap", { rotation: 12, duration: 0.09 }, 13.73);
-      tl.to("#bell-wrap", { rotation: 0, duration: 0.1 }, 13.82);
-
-      tl.to(["#host-wrap", "#entity-lens-wrap", "#layer-entity-bg", "#sub-cta"], { opacity: 0, duration: 0.28 }, 15.95);
-
-      // --- SCENE 3 (16.2s - 19.3s): BLOOD MOON LOGO BUMPER ---
-      tl.fromTo("#red-flash-fx", { opacity: 0 }, { opacity: 0.8, duration: 0.08 }, 16.2);
-      tl.to("#red-flash-fx", { opacity: 0, duration: 0.5 }, 16.28);
-      tl.fromTo("#layer-bumper", { opacity: 0 }, { opacity: 1, duration: 0.16 }, 16.2);
-      tl.fromTo("#img-bloodmoon", { scale: 1.18 }, { scale: 1.04, duration: 3.1, ease: "power2.out" }, 16.2);
-      tl.fromTo("#b-logo", { scale: 1.45, opacity: 0 }, { scale: 1.0, opacity: 1, duration: 0.42, ease: "power4.out" }, 16.26);
-      tl.fromTo("#b-kicker", { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 16.45);
-      tl.fromTo("#b-sub", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 16.65);
-      tl.to("#layer-bumper", { x: -10, y: 6, duration: 0.05 }, 16.22);
-      tl.to("#layer-bumper", { x: 9, y: -5, duration: 0.05 }, 16.27);
-      tl.to("#layer-bumper", { x: -5, y: 3, duration: 0.05 }, 16.32);
-      tl.to("#layer-bumper", { x: 0, y: 0, duration: 0.06 }, 16.37);
-      tl.to("#layer-bumper", { opacity: 0, duration: 0.32 }, 19.05);
-
-      // --- SCENE 4 (19.3s - 22.8s): Misty Himalayan Valley + Watermark ---
-      tl.fromTo("#watermark", { opacity: 0 }, { opacity: 0.85, duration: 0.4 }, 19.3);
-      tl.fromTo("#layer-hills", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 19.25);
-      tl.fromTo("#img-hills", { scale: 1.04, x: 24 }, { scale: 1.13, x: -26, duration: 3.7, ease: "none" }, 19.25);
-      tl.fromTo("#loc-badge", { opacity: 0, x: -28 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 19.45);
-      tl.to("#loc-badge", { opacity: 0, duration: 0.35 }, 22.35);
-
-      // --- SCENE 5 (22.8s - 26.5s): Village Elder Urgent Warning + Lantern Flicker ---
-      tl.fromTo("#layer-elder", { opacity: 0 }, { opacity: 1, duration: 0.42 }, 22.75);
-      tl.to("#layer-hills", { opacity: 0, duration: 0.38 }, 22.85);
-      tl.fromTo("#img-elder", { scale: 1.02, y: 10 }, { scale: 1.13, y: -14, duration: 3.9, ease: "none" }, 22.75);
-      // Expressive warning shake/nod motion on elder
-      tl.to("#img-elder", { rotation: -0.9, duration: 0.45, ease: "sine.inOut" }, 23.4);
-      tl.to("#img-elder", { rotation: 0.9, duration: 0.45, ease: "sine.inOut" }, 23.85);
-      tl.to("#img-elder", { rotation: -0.6, duration: 0.45, ease: "sine.inOut" }, 24.3);
-      tl.to("#img-elder", { rotation: 0, duration: 0.45, ease: "sine.inOut" }, 24.75);
-      tl.fromTo("#elder-lantern", { opacity: 0.25 }, { opacity: 0.85, duration: 0.35, repeat: 8, yoyo: true }, 22.8);
-
-      // --- SCENE 6 (26.5s - 30.2s): Cursed Ritual Stone Circle + Heartbeat Pulse ---
-      tl.fromTo("#layer-ritual", { opacity: 0 }, { opacity: 1, duration: 0.42 }, 26.45);
-      tl.to("#layer-elder", { opacity: 0, duration: 0.38 }, 26.55);
-      tl.fromTo("#img-ritual", { scale: 1.03 }, { scale: 1.16, duration: 3.8, ease: "none" }, 26.45);
-      tl.fromTo("#ritual-glow", { opacity: 0.15 }, { opacity: 0.92, duration: 0.45, repeat: 7, yoyo: true, ease: "sine.inOut" }, 26.5);
-      tl.to("#blackout", { opacity: 1, duration: 0.65, ease: "power2.in" }, 29.55);
-
-      // --- CINEMATIC HINDI SUBTITLES ---
-      const subs = [
-        { id: "#sub-1", start: 0.1, end: 5.55 },
-        { id: "#sub-2", start: 5.6, end: 9.95 },
-        { id: "#sub-3", start: 10.0, end: 12.52 },
-        { id: "#sub-4", start: 12.58, end: 16.05 },
-        { id: "#sub-5", start: 19.35, end: 21.85 },
-        { id: "#sub-6", start: 21.9, end: 26.35 },
-        { id: "#sub-7", start: 26.4, end: 29.85 },
-      ];
-      subs.forEach(({ id, start, end }) => {
-        tl.fromTo(id, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, start);
-        tl.to(id, { opacity: 0, y: -8, duration: 0.18 }, end);
-      });
+      tl.to("#blackout", { opacity: 1, duration: 0.45, ease: "power2.in" }, 29.65);
 
       window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;
