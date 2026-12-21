@@ -42,12 +42,12 @@ jobs:
             -filter_complex "[0:a]aresample=44100,volume=1.15[vo];[1:a]aresample=44100,volume=0.45[bgm];[vo][bgm]amix=inputs=2:duration=longest:dropout_transition=2:normalize=0[out]" \
             -map "[out]" -ar 44100 -ac 2 -t 31.0 toi-sample/assets/master_audio.wav
 
-      - name: Render 9:16 Short via HyperFrames + GSAP
+      - name: Render 16:9 Short via HyperFrames + GSAP
         run: |
           mkdir -p output_toi
           export PATH="$PWD/node_modules/.bin:$PATH"
           cd toi-sample
-          hyperframes render --fps 30 --resolution portrait --output ../output_toi/toi_what_if_30s.mp4
+          hyperframes render --fps 30 --resolution 1080p --output ../output_toi/toi_what_if_30s.mp4
 
       - name: Upload 30s TOI-style Sample MP4
         uses: actions/upload-artifact@v4

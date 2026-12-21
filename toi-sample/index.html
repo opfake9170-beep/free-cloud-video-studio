@@ -2,22 +2,9 @@
 <html lang="hi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=1080, height=1920" />
+    <meta name="viewport" content="width=1920, height=1080" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
-      :root {
-        --bg: #050508;
-        --crimson: #e11d48;
-        --ember: #fb7185;
-        --gold: #facc15;
-        --sky: #38bdf8;
-        --emerald: #22c55e;
-        --violet: #a855f7;
-        --ink: #f8fafc;
-        --muted: #64748b;
-        --glass: rgba(8, 8, 14, 0.84);
-      }
-
       * {
         margin: 0;
         padding: 0;
@@ -26,297 +13,102 @@
 
       html,
       body {
-        width: 1080px;
-        height: 1920px;
+        width: 1920px;
+        height: 1080px;
         overflow: hidden;
-        background: var(--bg);
-        color: var(--ink);
+        background: #07080d;
+        color: #f8fafc;
         font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
       }
 
       #root {
         position: relative;
-        width: 1080px;
-        height: 1920px;
+        width: 1920px;
+        height: 1080px;
         overflow: hidden;
-        background: var(--bg);
+        background: #07080d;
       }
 
-      .scene-layer {
+      .scene {
         position: absolute;
         inset: 0;
-        overflow: hidden;
+        width: 1920px;
+        height: 1080px;
         opacity: 0;
+        overflow: hidden;
       }
 
-      .scene-img {
-        position: absolute;
-        inset: -3%;
-        width: 106%;
-        height: 106%;
-        object-fit: cover;
-        transform-origin: center center;
-      }
-
-      .scrim {
+      .scene-svg {
         position: absolute;
         inset: 0;
-        background: linear-gradient(
-          180deg,
-          rgba(4, 4, 8, 0.88) 0%,
-          rgba(4, 4, 8, 0.14) 24%,
-          rgba(4, 4, 8, 0.12) 66%,
-          rgba(4, 4, 8, 0.94) 100%
-        );
-        pointer-events: none;
+        width: 1920px;
+        height: 1080px;
       }
 
       .vignette {
         position: absolute;
         inset: 0;
-        background: radial-gradient(circle at 50% 48%, transparent 45%, rgba(0, 0, 0, 0.72) 100%);
+        background: radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.72) 100%);
         pointer-events: none;
-        z-index: 25;
+        z-index: 20;
       }
 
-      .flash-overlay {
+      .flash {
         position: absolute;
         inset: 0;
         background: #ffffff;
         opacity: 0;
         pointer-events: none;
-        z-index: 38;
+        z-index: 30;
       }
 
-      .red-flash {
+      /* Minimal clean TOI-style subtitles (no heavy boxes) */
+      .subs {
         position: absolute;
-        inset: 0;
-        background: radial-gradient(circle at center, rgba(225, 29, 72, 0.35), rgba(225, 29, 72, 0.75));
-        opacity: 0;
-        pointer-events: none;
-        z-index: 37;
-      }
-
-      /* Top HUD */
-      .hud-top {
-        position: absolute;
-        top: 64px;
-        left: 48px;
-        right: 48px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        z-index: 40;
-      }
-
-      .brand-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 14px;
-        padding: 14px 26px;
-        border-radius: 999px;
-        background: var(--glass);
-        border: 2px solid rgba(225, 29, 72, 0.55);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
-        font-size: 24px;
-        font-weight: 800;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--ember);
-      }
-
-      .ember-dot {
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        background: var(--crimson);
-        box-shadow: 0 0 18px var(--crimson), 0 0 32px var(--ember);
-      }
-
-      .lie-hud {
-        display: inline-flex;
-        align-items: center;
-        gap: 18px;
-        padding: 12px 24px;
-        border-radius: 999px;
-        background: var(--glass);
-        border: 2px solid rgba(255, 255, 255, 0.16);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
-      }
-
-      .lie-label-wrap {
-        position: relative;
-        width: 128px;
-        height: 28px;
-      }
-
-      .lie-label {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        font-size: 21px;
-        font-weight: 800;
-        letter-spacing: 0.06em;
-        color: #cbd5e1;
-        opacity: 0;
-      }
-
-      .swatches {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .swatch {
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-        border: 2px solid rgba(255, 255, 255, 0.45);
-        box-shadow: 0 0 12px currentColor;
-      }
-
-      /* Hook Title Card (first 4.8s) */
-      .hook-banner {
-        position: absolute;
-        top: 175px;
-        left: 60px;
-        right: 60px;
-        text-align: center;
-        z-index: 35;
-        opacity: 0;
-      }
-
-      .hook-kicker {
-        display: inline-block;
-        padding: 8px 22px;
-        border-radius: 999px;
-        background: rgba(225, 29, 72, 0.22);
-        border: 1.5px solid rgba(251, 113, 133, 0.6);
-        color: var(--ember);
-        font-size: 22px;
-        font-weight: 900;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        margin-bottom: 14px;
-      }
-
-      .hook-title {
-        font-size: 54px;
-        font-weight: 900;
-        line-height: 1.12;
-        letter-spacing: -0.02em;
-        color: #ffffff;
-        text-shadow: 0 10px 34px rgba(0, 0, 0, 0.92);
-      }
-
-      .hook-title span {
-        color: var(--ember);
-      }
-
-      /* Dynamic SVG FX Layer */
-      .fx-svg {
-        position: absolute;
-        inset: 0;
-        width: 1080px;
-        height: 1920px;
-        pointer-events: none;
-        z-index: 20;
-      }
-
-      /* Final CTA Card (27.8s - 31.0s) */
-      .cta-card {
-        position: absolute;
-        top: 220px;
-        left: 90px;
-        right: 90px;
-        padding: 34px 36px;
-        border-radius: 32px;
-        background: rgba(10, 10, 16, 0.88);
-        border: 2px solid rgba(225, 29, 72, 0.72);
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88), 0 0 40px rgba(225, 29, 72, 0.25);
-        text-align: center;
-        z-index: 42;
-        opacity: 0;
-      }
-
-      .cta-q {
-        font-size: 40px;
-        font-weight: 900;
-        color: #ffffff;
-        margin-bottom: 14px;
-      }
-
-      .cta-sub {
-        font-size: 28px;
-        font-weight: 800;
-        color: var(--gold);
-        letter-spacing: 0.04em;
-      }
-
-      /* Captions */
-      .caption-stage {
-        position: absolute;
-        left: 48px;
-        right: 48px;
-        bottom: 110px;
-        height: 220px;
+        left: 160px;
+        right: 160px;
+        bottom: 58px;
+        height: 110px;
         display: flex;
         align-items: center;
         justify-content: center;
-        z-index: 45;
+        z-index: 40;
+        pointer-events: none;
       }
 
-      .caption-line {
+      .sub-line {
         position: absolute;
         width: 100%;
         text-align: center;
-        padding: 24px 30px;
-        border-radius: 28px;
-        background: rgba(5, 5, 10, 0.90);
-        border: 2px solid rgba(255, 255, 255, 0.14);
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.88);
-        font-size: 42px;
-        font-weight: 900;
-        line-height: 1.28;
-        letter-spacing: -0.01em;
-        color: #f8fafc;
+        font-size: 46px;
+        font-weight: 800;
+        line-height: 1.25;
+        letter-spacing: 0.01em;
+        color: #ffffff;
+        text-shadow:
+          0 4px 18px rgba(0, 0, 0, 0.96),
+          0 2px 6px rgba(0, 0, 0, 0.98),
+          -2px -2px 0 rgba(0, 0, 0, 0.75),
+          2px -2px 0 rgba(0, 0, 0, 0.75),
+          -2px 2px 0 rgba(0, 0, 0, 0.75),
+          2px 2px 0 rgba(0, 0, 0, 0.75);
         opacity: 0;
       }
 
-      .caption-line .red {
+      .sub-line .red {
         color: #fb7185;
-        text-shadow: 0 0 20px rgba(225, 29, 72, 0.65);
       }
 
-      .caption-line .gold {
+      .sub-line .gold {
         color: #facc15;
       }
 
-      .caption-line .blue {
+      .sub-line .blue {
         color: #38bdf8;
       }
 
-      .caption-line .ash {
-        color: #94a3b8;
-      }
-
-      /* Progress bar */
-      .progress-wrap {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 12px;
-        background: rgba(255, 255, 255, 0.12);
-        z-index: 50;
-      }
-
-      #progress-bar {
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(90deg, var(--crimson), var(--ember), var(--gold));
-        transform-origin: left center;
+      .sub-line .ash {
+        color: #cbd5e1;
       }
     </style>
   </head>
@@ -326,263 +118,569 @@
       data-composition-id="main"
       data-start="0"
       data-duration="31.0"
-      data-width="1080"
-      data-height="1920"
+      data-width="1920"
+      data-height="1080"
     >
-      <!-- Scene 1: Hook (0.0 - 4.95s) -->
-      <section class="scene-layer" id="scene-1">
-        <img class="scene-img" id="img-1" src="assets/scenes/scene_1.jpg" alt="" />
-        <svg class="fx-svg" viewBox="0 0 1080 1920">
-          <circle id="orb-blue" cx="440" cy="860" r="14" fill="#38bdf8" opacity="0.85" />
-          <circle id="orb-green" cx="630" cy="820" r="12" fill="#22c55e" opacity="0.85" />
-          <circle id="orb-gold" cx="560" cy="760" r="10" fill="#facc15" opacity="0.9" />
-          <circle id="orb-violet" cx="490" cy="730" r="11" fill="#a855f7" opacity="0.85" />
+      <!-- Shared SVG Defs -->
+      <svg width="0" height="0" style="position: absolute">
+        <defs>
+          <radialGradient id="crimsonGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fb7185" />
+            <stop offset="55%" stop-color="#e11d48" />
+            <stop offset="100%" stop-color="#881337" />
+          </radialGradient>
+          <linearGradient id="crimsonLimb" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f43f5e" />
+            <stop offset="100%" stop-color="#9f1239" />
+          </linearGradient>
+          <radialGradient id="greyGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#94a3b8" />
+            <stop offset="100%" stop-color="#334155" />
+          </radialGradient>
+          <filter id="crimsonGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="8" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <filter id="softBlur" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="6" />
+          </filter>
+          <linearGradient id="skyTwilight" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#0f172a" />
+            <stop offset="55%" stop-color="#1e1b4b" />
+            <stop offset="100%" stop-color="#090a10" />
+          </linearGradient>
+          <linearGradient id="skyBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#0284c7" />
+            <stop offset="60%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#0c4a6e" />
+          </linearGradient>
+          <linearGradient id="skyGrey" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1e293b" />
+            <stop offset="65%" stop-color="#475569" />
+            <stop offset="100%" stop-color="#0f172a" />
+          </linearGradient>
+          <linearGradient id="parkGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#0f291e" />
+            <stop offset="65%" stop-color="#14532d" />
+            <stop offset="100%" stop-color="#07130d" />
+          </linearGradient>
+          <linearGradient id="parkAsh" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#18181b" />
+            <stop offset="65%" stop-color="#27272a" />
+            <stop offset="100%" stop-color="#09090b" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- SCENE 1: Colorful Twilight Street + Hook (0.0 -> 4.95s) -->
+      <section class="scene" id="scene-1">
+        <svg class="scene-svg" viewBox="0 0 1920 1080">
+          <g id="s1-cam">
+            <rect width="1920" height="1080" fill="url(#skyTwilight)" />
+            <!-- Distant colorful city skyline -->
+            <g id="s1-bg" opacity="0.65">
+              <rect x="80" y="340" width="180" height="520" fill="#1e293b" />
+              <rect x="290" y="250" width="210" height="610" fill="#172554" />
+              <rect x="540" y="400" width="160" height="460" fill="#312e81" />
+              <rect x="1220" y="310" width="200" height="550" fill="#1e1b4b" />
+              <rect x="1460" y="220" width="240" height="640" fill="#172554" />
+              <rect x="1730" y="380" width="150" height="480" fill="#1e293b" />
+              <!-- Colorful glowing windows -->
+              <rect x="330" y="300" width="28" height="42" fill="#38bdf8" opacity="0.7" />
+              <rect x="390" y="300" width="28" height="42" fill="#facc15" opacity="0.8" />
+              <rect x="330" y="380" width="28" height="42" fill="#22c55e" opacity="0.65" />
+              <rect x="1500" y="280" width="32" height="46" fill="#a855f7" opacity="0.75" />
+              <rect x="1570" y="360" width="32" height="46" fill="#38bdf8" opacity="0.7" />
+              <rect x="1270" y="380" width="26" height="40" fill="#facc15" opacity="0.65" />
+            </g>
+            <!-- Ground -->
+            <rect x="0" y="840" width="1920" height="240" fill="#090b12" />
+            <line x1="0" y1="840" x2="1920" y2="840" stroke="#334155" stroke-width="3" />
+            <!-- Warm & cool street lamps -->
+            <circle cx="240" cy="480" r="140" fill="#38bdf8" opacity="0.12" filter="url(#softBlur)" />
+            <circle cx="1660" cy="480" r="140" fill="#22c55e" opacity="0.12" filter="url(#softBlur)" />
+
+            <!-- Floating colorful prism orb -->
+            <g transform="translate(1150, 560)">
+              <g id="s1-prism">
+                <circle r="76" fill="#38bdf8" opacity="0.15" filter="url(#softBlur)" />
+                <polygon points="0,-54 44,0 0,54 -44,0" fill="#facc15" opacity="0.85" stroke="#ffffff" stroke-width="3" />
+                <circle id="s1-orb1" cx="-70" cy="-40" r="10" fill="#38bdf8" />
+                <circle id="s1-orb2" cx="75" cy="-25" r="9" fill="#22c55e" />
+                <circle id="s1-orb3" cx="25" cy="-85" r="8" fill="#a855f7" />
+              </g>
+            </g>
+
+            <!-- Hero Stickman Rig (Crimson Red) -->
+            <g id="rig-s1" transform="translate(760, 840)"></g>
+          </g>
         </svg>
-        <div class="scrim"></div>
       </section>
 
-      <!-- Scene 2: Blue Sky Gone (4.95 - 9.25s) -->
-      <section class="scene-layer" id="scene-2">
-        <img class="scene-img" id="img-2" src="assets/scenes/scene_2.jpg" alt="" />
-        <svg class="fx-svg" viewBox="0 0 1080 1920">
-          <path
-            id="sky-crack"
-            d="M 520 120 L 580 340 L 490 520 L 610 740 L 540 960"
-            fill="none"
-            stroke="#e2e8f0"
-            stroke-width="6"
-            stroke-linecap="round"
-            stroke-dasharray="1100"
-            stroke-dashoffset="1100"
-            opacity="0.85"
-          />
+      <!-- SCENE 2: Sky Drains Blue -> Grey (4.95 -> 9.25s) -->
+      <section class="scene" id="scene-2">
+        <svg class="scene-svg" viewBox="0 0 1920 1080">
+          <g id="s2-cam">
+            <rect width="1920" height="1080" fill="url(#skyBlue)" />
+            <!-- Clouds (blue sky) -->
+            <g id="s2-clouds-blue" opacity="0.65">
+              <ellipse cx="420" cy="240" rx="190" ry="54" fill="#e0f2fe" />
+              <ellipse cx="1060" cy="180" rx="240" ry="62" fill="#e0f2fe" />
+              <ellipse cx="1540" cy="280" rx="170" ry="48" fill="#bae6fd" />
+            </g>
+            <!-- Grey sky wipe layer -->
+            <g id="s2-grey-wipe" style="clip-path: inset(0 100% 0 0)">
+              <rect width="1920" height="1080" fill="url(#skyGrey)" />
+              <ellipse cx="420" cy="240" rx="190" ry="54" fill="#64748b" opacity="0.6" />
+              <ellipse cx="1060" cy="180" rx="240" ry="62" fill="#64748b" opacity="0.6" />
+              <ellipse cx="1540" cy="280" rx="170" ry="48" fill="#475569" opacity="0.6" />
+            </g>
+            <!-- Crack line across sky -->
+            <path
+              id="s2-crack"
+              d="M 960 0 L 920 210 L 1010 380 L 890 590 L 970 840"
+              fill="none"
+              stroke="#f8fafc"
+              stroke-width="7"
+              stroke-linecap="round"
+              stroke-dasharray="1000"
+              stroke-dashoffset="1000"
+              opacity="0.9"
+            />
+            <!-- Rooftop ground -->
+            <rect x="0" y="840" width="1920" height="240" fill="#0b0d14" />
+            <rect x="0" y="836" width="1920" height="8" fill="#1e293b" />
+            <!-- Lie speech pulse -->
+            <circle id="s2-lie-ring" cx="890" cy="490" r="24" fill="none" stroke="#fb7185" stroke-width="5" opacity="0" />
+            <g id="rig-s2" transform="translate(860, 840)"></g>
+          </g>
         </svg>
-        <div class="scrim"></div>
       </section>
 
-      <!-- Scene 3: Trees & Flowers Turn to Ash (9.25 - 13.15s) -->
-      <section class="scene-layer" id="scene-3">
-        <img class="scene-img" id="img-3" src="assets/scenes/scene_3.jpg" alt="" />
-        <svg class="fx-svg" viewBox="0 0 1080 1920">
-          <circle class="ash-dot" cx="180" cy="1280" r="6" fill="#cbd5e1" opacity="0.7" />
-          <circle class="ash-dot" cx="340" cy="1120" r="4" fill="#94a3b8" opacity="0.6" />
-          <circle class="ash-dot" cx="760" cy="980" r="7" fill="#cbd5e1" opacity="0.65" />
-          <circle class="ash-dot" cx="890" cy="1240" r="5" fill="#94a3b8" opacity="0.7" />
-          <circle class="ash-dot" cx="620" cy="1380" r="6" fill="#e2e8f0" opacity="0.55" />
-          <circle class="ash-dot" cx="260" cy="920" r="5" fill="#cbd5e1" opacity="0.6" />
+      <!-- SCENE 3: Walking in Park as Trees Turn to Ash (9.25 -> 13.15s) -->
+      <section class="scene" id="scene-3">
+        <svg class="scene-svg" viewBox="0 0 1920 1080">
+          <g id="s3-cam">
+            <rect x="-300" y="-100" width="2520" height="1280" fill="url(#parkGreen)" />
+            <g id="s3-ash-wipe" style="clip-path: inset(0 100% 0 0)">
+              <rect x="-300" y="-100" width="2520" height="1280" fill="url(#parkAsh)" />
+            </g>
+            <!-- Scrolling background trees -->
+            <g id="s3-trees">
+              <!-- Tree 1 (colored -> grey) -->
+              <g id="s3-t1" transform="translate(360, 840)">
+                <rect x="-18" y="-300" width="36" height="300" fill="#451a03" />
+                <circle id="s3-t1-c" cx="0" cy="-350" r="125" fill="#16a34a" />
+                <circle cx="-40" cy="-8" r="12" fill="#facc15" class="s3-flower" />
+                <circle cx="50" cy="-8" r="11" fill="#f472b6" class="s3-flower" />
+              </g>
+              <!-- Tree 2 -->
+              <g id="s3-t2" transform="translate(960, 840)">
+                <rect x="-20" y="-330" width="40" height="330" fill="#451a03" />
+                <circle id="s3-t2-c" cx="0" cy="-385" r="140" fill="#22c55e" />
+                <circle cx="-60" cy="-8" r="12" fill="#38bdf8" class="s3-flower" />
+                <circle cx="65" cy="-8" r="11" fill="#facc15" class="s3-flower" />
+              </g>
+              <!-- Tree 3 -->
+              <g id="s3-t3" transform="translate(1540, 840)">
+                <rect x="-18" y="-290" width="36" height="290" fill="#3f3f46" />
+                <circle id="s3-t3-c" cx="0" cy="-340" r="120" fill="#15803d" />
+                <circle cx="-45" cy="-8" r="11" fill="#facc15" class="s3-flower" />
+              </g>
+            </g>
+            <!-- Ash particles -->
+            <g id="s3-ash-particles">
+              <circle class="s3-ash" cx="500" cy="700" r="6" fill="#cbd5e1" opacity="0" />
+              <circle class="s3-ash" cx="820" cy="640" r="5" fill="#94a3b8" opacity="0" />
+              <circle class="s3-ash" cx="1140" cy="680" r="7" fill="#e2e8f0" opacity="0" />
+              <circle class="s3-ash" cx="1380" cy="600" r="5" fill="#94a3b8" opacity="0" />
+              <circle class="s3-ash" cx="1620" cy="710" r="6" fill="#cbd5e1" opacity="0" />
+            </g>
+            <rect x="-300" y="840" width="2520" height="340" fill="#090a0f" />
+            <line x1="-300" y1="840" x2="2220" y2="840" stroke="#27272a" stroke-width="4" />
+            <!-- Walking Hero Stickman -->
+            <g transform="translate(0, 840)">
+              <g id="rig-s3"></g>
+            </g>
+          </g>
         </svg>
-        <div class="scrim"></div>
       </section>
 
-      <!-- Scene 4: Monochrome World + Red Survivor (13.15 - 19.03s) -->
-      <section class="scene-layer" id="scene-4">
-        <img class="scene-img" id="img-4" src="assets/scenes/scene_4.jpg" alt="" />
-        <svg class="fx-svg" viewBox="0 0 1080 1920">
-          <circle
-            id="radar-1"
-            cx="535"
-            cy="960"
-            r="90"
-            fill="none"
-            stroke="#e11d48"
-            stroke-width="4"
-            opacity="0"
-          />
-          <circle
-            id="radar-2"
-            cx="535"
-            cy="960"
-            r="90"
-            fill="none"
-            stroke="#fb7185"
-            stroke-width="3"
-            opacity="0"
-          />
+      <!-- SCENE 4: Monochrome City Crowd + Isolated Crimson Red (13.15 -> 19.03s) -->
+      <section class="scene" id="scene-4">
+        <svg class="scene-svg" viewBox="0 0 1920 1080">
+          <g id="s4-cam">
+            <rect width="1920" height="1080" fill="#0f1117" />
+            <!-- Monochrome buildings -->
+            <g opacity="0.55">
+              <rect x="60" y="200" width="240" height="640" fill="#1e293b" />
+              <rect x="340" y="300" width="200" height="540" fill="#334155" />
+              <rect x="1360" y="260" width="220" height="580" fill="#334155" />
+              <rect x="1620" y="180" width="260" height="660" fill="#1e293b" />
+            </g>
+            <rect x="0" y="840" width="1920" height="240" fill="#07080c" />
+            <!-- Back greyscale walking stickmen -->
+            <g transform="translate(0, 825) scale(0.84)" opacity="0.55"><g id="crowd-b1"></g></g>
+            <g transform="translate(0, 825) scale(0.82)" opacity="0.5"><g id="crowd-b2"></g></g>
+            <g transform="translate(0, 830) scale(0.88)" opacity="0.6"><g id="crowd-b3"></g></g>
+
+            <!-- Hero Crimson Stickman center -->
+            <circle id="s4-pulse" cx="960" cy="670" r="95" fill="none" stroke="#e11d48" stroke-width="4" opacity="0" />
+            <g id="rig-s4" transform="translate(960, 840)"></g>
+
+            <!-- Front greyscale walking stickmen -->
+            <g transform="translate(0, 860) scale(1.08)" opacity="0.72"><g id="crowd-f1"></g></g>
+            <g transform="translate(0, 865) scale(1.1)" opacity="0.68"><g id="crowd-f2"></g></g>
+          </g>
         </svg>
-        <div class="scrim"></div>
       </section>
 
-      <!-- Scene 5: Cracked Mirror Twist (19.03 - 24.77s) -->
-      <section class="scene-layer" id="scene-5">
-        <img class="scene-img" id="img-5" src="assets/scenes/scene_5.jpg" alt="" />
-        <svg class="fx-svg" viewBox="0 0 1080 1920">
-          <circle class="ember-spark" cx="680" cy="840" r="5" fill="#fb7185" opacity="0" />
-          <circle class="ember-spark" cx="730" cy="940" r="4" fill="#e11d48" opacity="0" />
-          <circle class="ember-spark" cx="620" cy="1060" r="6" fill="#fda4af" opacity="0" />
-          <circle class="ember-spark" cx="770" cy="1180" r="5" fill="#e11d48" opacity="0" />
+      <!-- SCENE 5: Cracked Mirror Self-Lie Twist (19.03 -> 24.77s) -->
+      <section class="scene" id="scene-5">
+        <svg class="scene-svg" viewBox="0 0 1920 1080">
+          <g id="s5-cam">
+            <rect width="1920" height="1080" fill="#08090e" />
+            <rect x="0" y="840" width="1920" height="240" fill="#040508" />
+            <!-- Tall dark mirror frame -->
+            <g transform="translate(1120, 140)">
+              <rect x="0" y="0" width="460" height="700" rx="18" fill="#11131c" stroke="#475569" stroke-width="10" />
+              <clipPath id="mirrorClip">
+                <rect x="10" y="10" width="440" height="680" rx="12" />
+              </clipPath>
+              <g clip-path="url(#mirrorClip)">
+                <!-- Reflection Stickman (starts Crimson, drains to Grey) -->
+                <g id="rig-s5-ref-red" transform="translate(230, 700)"></g>
+                <g id="rig-s5-ref-grey" transform="translate(230, 700)" opacity="0"></g>
+                <!-- Mirror fracture cracks -->
+                <path
+                  id="s5-crack"
+                  d="M 230 220 L 140 90 M 230 220 L 390 120 M 230 220 L 80 350 M 230 220 L 410 380 M 230 220 L 190 540"
+                  stroke="#e2e8f0"
+                  stroke-width="4"
+                  opacity="0"
+                />
+              </g>
+            </g>
+            <!-- Real Crimson Stickman facing mirror -->
+            <g id="rig-s5" transform="translate(680, 840)"></g>
+          </g>
         </svg>
-        <div class="scrim"></div>
       </section>
 
-      <!-- Scene 6: Outro / Last Ember (24.77 - 31.0s) -->
-      <section class="scene-layer" id="scene-6">
-        <img class="scene-img" id="img-6" src="assets/scenes/scene_6.jpg" alt="" />
-        <svg class="fx-svg" viewBox="0 0 1080 1920">
-          <circle id="last-ember-glow" cx="508" cy="1075" r="42" fill="#e11d48" opacity="0.28" />
+      <!-- SCENE 6: Rooftop Outro + Last Ember (24.77 -> 31.0s) -->
+      <section class="scene" id="scene-6">
+        <svg class="scene-svg" viewBox="0 0 1920 1080">
+          <g id="s6-cam">
+            <rect x="-200" y="-200" width="2320" height="1480" fill="#07080d" />
+            <!-- Greyscale skyline -->
+            <g opacity="0.45">
+              <rect x="100" y="320" width="180" height="580" fill="#1e293b" />
+              <rect x="310" y="210" width="220" height="690" fill="#27272a" />
+              <rect x="570" y="370" width="170" height="530" fill="#1e293b" />
+              <rect x="1160" y="280" width="200" height="620" fill="#27272a" />
+              <rect x="1400" y="180" width="230" height="720" fill="#1e293b" />
+              <rect x="1670" y="340" width="180" height="560" fill="#27272a" />
+            </g>
+            <!-- Rooftop ledge -->
+            <rect x="-200" y="840" width="1280" height="340" fill="#050609" />
+            <rect x="-200" y="835" width="1280" height="10" fill="#1e293b" />
+            <!-- Last tiny glowing crimson ember -->
+            <g transform="translate(1070, 560)">
+              <g id="s6-ember">
+                <circle id="s6-ember-aura" r="44" fill="#e11d48" opacity="0.28" filter="url(#softBlur)" />
+                <circle r="10" fill="#fb7185" />
+                <circle r="5" fill="#ffffff" />
+              </g>
+            </g>
+            <g transform="translate(0, 840)">
+              <g id="rig-s6"></g>
+            </g>
+          </g>
         </svg>
-        <div class="scrim"></div>
       </section>
 
       <div class="vignette"></div>
-      <div class="flash-overlay" id="flash-white"></div>
-      <div class="red-flash" id="flash-red"></div>
+      <div class="flash" id="flash-white"></div>
 
-      <!-- Persistent Top HUD -->
-      <div class="hud-top">
-        <div class="brand-pill" id="brand-pill">
-          <span class="ember-dot" id="ember-dot"></span>
-          <span>LAAL KAHAANI</span>
+      <!-- Clean Bottom Subtitles -->
+      <div class="subs">
+        <div class="sub-line" id="sub-1">
+          Kya ho agar har <span class="red">JHOOTH</span> par... duniya se <span class="gold">EK RANG</span> gayab ho jaye?
         </div>
-        <div class="lie-hud" id="lie-hud">
-          <div class="lie-label-wrap">
-            <span class="lie-label" id="lbl-5" style="opacity: 1">RANG: 5/5</span>
-            <span class="lie-label" id="lbl-4">RANG: 4/5</span>
-            <span class="lie-label" id="lbl-2">RANG: 2/5</span>
-            <span class="lie-label" id="lbl-1" style="color: #fb7185">RANG: 1/5</span>
-            <span class="lie-label" id="lbl-0" style="color: #fb7185">RANG: 0/5 ?</span>
-          </div>
-          <div class="swatches">
-            <span class="swatch" id="sw-blue" style="background: #38bdf8; color: #38bdf8"></span>
-            <span class="swatch" id="sw-green" style="background: #22c55e; color: #22c55e"></span>
-            <span class="swatch" id="sw-gold" style="background: #facc15; color: #facc15"></span>
-            <span class="swatch" id="sw-violet" style="background: #a855f7; color: #a855f7"></span>
-            <span class="swatch" id="sw-red" style="background: #e11d48; color: #e11d48"></span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hook Title -->
-      <div class="hook-banner" id="hook-banner">
-        <div class="hook-kicker">KYA HO AGAR...</div>
-        <div class="hook-title">Har <span>JHOOTH</span> Ek Rang Cheen Le?</div>
-      </div>
-
-      <!-- Outro CTA Card -->
-      <div class="cta-card" id="cta-card">
-        <div class="cta-q">Aap Kitne Din Bina Jhooth Jee Paoge?</div>
-        <div class="cta-sub">COMMENT MEIN BATAYEIN &amp; SUBSCRIBE!</div>
-      </div>
-
-      <!-- Synced Viral Captions -->
-      <div class="caption-stage">
-        <div class="caption-line" id="cap-1">
-          Kya ho agar har <span class="red">JHOOTH</span> par... duniya se
-          <span class="gold">EK RANG</span> gayab ho jaye?
-        </div>
-        <div class="caption-line" id="cap-2">
+        <div class="sub-line" id="sub-2">
           Pehle jhooth par, aasmaan ka <span class="blue">NEELA RANG</span> hamesha ke liye udd gaya.
         </div>
-        <div class="caption-line" id="cap-3">
+        <div class="sub-line" id="sub-3">
           Doosre jhooth par, saare ped aur phool <span class="ash">RAAKH</span> ban gaye.
         </div>
-        <div class="caption-line" id="cap-4">
-          Saal ke ant tak, poori duniya <span class="ash">BLACK &amp; WHITE</span> ho gayi... siwaye aapke
-          <span class="red">LAAL RANG</span> ke.
+        <div class="sub-line" id="sub-4">
+          Saal ke ant tak, poori duniya <span class="ash">BLACK &amp; WHITE</span> ho gayi... siwaye aapke <span class="red">LAAL RANG</span> ke.
         </div>
-        <div class="caption-line" id="cap-5">
-          Kyunki aakhiri jhooth <span class="gold">KHUD SE</span> tha... aur aaj woh rang bhi
-          <span class="red">MITNE WALA HAI.</span>
+        <div class="sub-line" id="sub-5">
+          Kyunki aapka aakhiri jhooth <span class="gold">KHUD SE</span> tha... aur aaj woh rang bhi <span class="red">MITNE WALA HAI.</span>
         </div>
-        <div class="caption-line" id="cap-6">
-          Kya aap <span class="gold">EK DIN</span> bina jhooth jee paoge?
+        <div class="sub-line" id="sub-6">
+          Kya aap <span class="gold">EK DIN</span> bina jhooth ke jee paoge?
         </div>
-        <div class="caption-line" id="cap-7">
+        <div class="sub-line" id="sub-7">
           <span class="red">COMMENT</span> karein aur <span class="gold">SUBSCRIBE</span> karein!
         </div>
-      </div>
-
-      <div class="progress-wrap">
-        <div id="progress-bar"></div>
       </div>
 
       <audio id="voiceover" src="assets/master_audio.wav" data-start="0" data-duration="31.0"></audio>
     </div>
 
     <script>
+      const NS = "http://www.w3.org/2000/svg";
+
+      function el(tag, attrs = {}) {
+        const node = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        return node;
+      }
+
+      function joint(x, y, id) {
+        const outer = el("g", { transform: `translate(${x}, ${y})` });
+        const inner = el("g", { id, style: "transform-origin: 0px 0px" });
+        outer.appendChild(inner);
+        return { outer, inner };
+      }
+
+      /**
+       * Builds an articulated 2D stickman rig rooted at (0, 0) = feet center.
+       * All joint pivots sit cleanly at inner <g> origin (0,0) so GSAP rotation never clashes with SVG translate().
+       */
+      function buildStickman(containerId, id, { grey = false, facing = 1, noEyes = false } = {}) {
+        const parent = document.getElementById(containerId);
+        const fillHead = grey ? "url(#greyGrad)" : "url(#crimsonGrad)";
+        const strokeLimb = grey ? "#64748b" : "url(#crimsonLimb)";
+        const eyeColor = grey ? "#cbd5e1" : "#fef08a";
+
+        const root = el("g", { id });
+        if (!grey) root.setAttribute("filter", "url(#crimsonGlow)");
+
+        // Ground shadow
+        root.appendChild(el("ellipse", { cx: 0, cy: 4, rx: 46, ry: 11, fill: "rgba(0,0,0,0.55)" }));
+
+        // Back leg
+        const lleg = joint(-13, -135, `${id}-lleg`);
+        lleg.inner.appendChild(el("line", { x1: 0, y1: 0, x2: 0, y2: 68, stroke: strokeLimb, "stroke-width": 20, "stroke-linecap": "round" }));
+        const lshin = joint(0, 68, `${id}-lshin`);
+        lshin.inner.appendChild(el("line", { x1: 0, y1: 0, x2: 0, y2: 67, stroke: strokeLimb, "stroke-width": 17, "stroke-linecap": "round" }));
+        lleg.inner.appendChild(lshin.outer);
+
+        // Back arm
+        const larm = joint(-22, -238, `${id}-larm`);
+        larm.inner.appendChild(el("line", { x1: 0, y1: 0, x2: 0, y2: 58, stroke: strokeLimb, "stroke-width": 17, "stroke-linecap": "round" }));
+        const lfarm = joint(0, 58, `${id}-lfarm`);
+        lfarm.inner.appendChild(el("line", { x1: 0, y1: 0, x2: 0, y2: 54, stroke: strokeLimb, "stroke-width": 15, "stroke-linecap": "round" }));
+        larm.inner.appendChild(lfarm.outer);
+
+        // Torso
+        const torso = el("g", { id: `${id}-torso` });
+        torso.appendChild(el("path", {
+          d: "M -20 -244 Q 0 -252 20 -244 L 16 -134 Q 0 -128 -16 -134 Z",
+          fill: fillHead
+        }));
+
+        // Front leg
+        const rleg = joint(13, -135, `${id}-rleg`);
+        rleg.inner.appendChild(el("line", { x1: 0, y1: 0, x2: 0, y2: 68, stroke: strokeLimb, "stroke-width": 20, "stroke-linecap": "round" }));
+        const rshin = joint(0, 68, `${id}-rshin`);
+        rshin.inner.appendChild(el("line", { x1: 0, y1: 0, x2: 0, y2: 67, stroke: strokeLimb, "stroke-width": 17, "stroke-linecap": "round" }));
+        rleg.inner.appendChild(rshin.outer);
+
+        // Head
+        const head = joint(0, -296, `${id}-head`);
+        head.inner.appendChild(el("circle", { cx: 0, cy: 0, r: 42, fill: fillHead }));
+        if (!noEyes) {
+          const eyesWrap = el("g", { transform: `translate(${facing * 8}, 2)` });
+          const eyes = el("g", { id: `${id}-eyes`, style: "transform-origin: 0px 0px" });
+          eyes.appendChild(el("ellipse", { cx: -12, cy: 0, rx: 7, ry: 4.2, fill: eyeColor }));
+          eyes.appendChild(el("ellipse", { cx: 12, cy: 0, rx: 7, ry: 4.2, fill: eyeColor }));
+          eyesWrap.appendChild(eyes);
+          head.inner.appendChild(eyesWrap);
+        }
+
+        // Front arm
+        const rarm = joint(22, -238, `${id}-rarm`);
+        rarm.inner.appendChild(el("line", { x1: 0, y1: 0, x2: 0, y2: 58, stroke: strokeLimb, "stroke-width": 17, "stroke-linecap": "round" }));
+        const rfarm = joint(0, 58, `${id}-rfarm`);
+        rfarm.inner.appendChild(el("line", { x1: 0, y1: 0, x2: 0, y2: 54, stroke: strokeLimb, "stroke-width": 15, "stroke-linecap": "round" }));
+        rarm.inner.appendChild(rfarm.outer);
+
+        const bodyWrap = el("g", { id: `${id}-body` });
+        bodyWrap.appendChild(larm.outer);
+        bodyWrap.appendChild(lleg.outer);
+        bodyWrap.appendChild(torso);
+        bodyWrap.appendChild(rleg.outer);
+        bodyWrap.appendChild(head.outer);
+        bodyWrap.appendChild(rarm.outer);
+
+        root.appendChild(bodyWrap);
+        parent.appendChild(root);
+      }
+
+      function addWalkCycle(tl, id, start, cycles, stepDur = 0.42) {
+        for (let i = 0; i < cycles; i++) {
+          const t0 = start + i * stepDur * 2;
+          const t1 = t0 + stepDur;
+          // Step A: right leg forward, left arm forward
+          tl.to(`#${id}-rleg`, { rotation: -26, duration: stepDur, ease: "sine.inOut" }, t0);
+          tl.to(`#${id}-rshin`, { rotation: 18, duration: stepDur, ease: "sine.inOut" }, t0);
+          tl.to(`#${id}-lleg`, { rotation: 24, duration: stepDur, ease: "sine.inOut" }, t0);
+          tl.to(`#${id}-lshin`, { rotation: 10, duration: stepDur, ease: "sine.inOut" }, t0);
+          tl.to(`#${id}-larm`, { rotation: -24, duration: stepDur, ease: "sine.inOut" }, t0);
+          tl.to(`#${id}-rarm`, { rotation: 22, duration: stepDur, ease: "sine.inOut" }, t0);
+          tl.to(`#${id}-body`, { y: -8, duration: stepDur * 0.5, yoyo: true, repeat: 1, ease: "sine.inOut" }, t0);
+          // Step B: left leg forward, right arm forward
+          tl.to(`#${id}-rleg`, { rotation: 24, duration: stepDur, ease: "sine.inOut" }, t1);
+          tl.to(`#${id}-rshin`, { rotation: 10, duration: stepDur, ease: "sine.inOut" }, t1);
+          tl.to(`#${id}-lleg`, { rotation: -26, duration: stepDur, ease: "sine.inOut" }, t1);
+          tl.to(`#${id}-lshin`, { rotation: 18, duration: stepDur, ease: "sine.inOut" }, t1);
+          tl.to(`#${id}-larm`, { rotation: 22, duration: stepDur, ease: "sine.inOut" }, t1);
+          tl.to(`#${id}-rarm`, { rotation: -24, duration: stepDur, ease: "sine.inOut" }, t1);
+          tl.to(`#${id}-body`, { y: -8, duration: stepDur * 0.5, yoyo: true, repeat: 1, ease: "sine.inOut" }, t1);
+        }
+        // Return to neutral stance
+        const tEnd = start + cycles * stepDur * 2;
+        tl.to([`#${id}-rleg`, `#${id}-lleg`, `#${id}-rshin`, `#${id}-lshin`, `#${id}-larm`, `#${id}-rarm`], { rotation: 0, duration: 0.25, ease: "power2.out" }, tEnd);
+      }
+
+      // Build all character rigs
+      buildStickman("rig-s1", "h1", { facing: 1 });
+      buildStickman("rig-s2", "h2", { facing: 1 });
+      buildStickman("rig-s3", "h3", { facing: 1 });
+      buildStickman("rig-s4", "h4", { facing: 0 });
+      buildStickman("rig-s5", "h5", { facing: 1, noEyes: true });
+      buildStickman("rig-s5-ref-red", "h5r", { facing: -1 });
+      buildStickman("rig-s5-ref-grey", "h5g", { grey: true, facing: -1 });
+      buildStickman("rig-s6", "h6", { facing: 1 });
+
+      // Build monochrome crowd stickmen for Scene 4
+      buildStickman("crowd-b1", "cb1", { grey: true, facing: 1 });
+      buildStickman("crowd-b2", "cb2", { grey: true, facing: -1 });
+      buildStickman("crowd-b3", "cb3", { grey: true, facing: 1 });
+      buildStickman("crowd-f1", "cf1", { grey: true, facing: -1 });
+      buildStickman("crowd-f2", "cf2", { grey: true, facing: 1 });
+
       const tl = gsap.timeline({ paused: true });
 
-      // Global progress + ember dot heartbeat
-      tl.fromTo("#progress-bar", { scaleX: 0 }, { scaleX: 1, duration: 31.0, ease: "none" }, 0);
-      tl.to("#ember-dot", { scale: 1.45, duration: 0.5, repeat: 60, yoyo: true, ease: "sine.inOut" }, 0);
-      tl.fromTo("#brand-pill", { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0);
-      tl.fromTo("#lie-hud", { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.08);
+      // SCENE 1 (0.0 -> 4.95s): Expressive gesturing + floating prism + smooth push-in
+      tl.set("#scene-1", { opacity: 1 }, 0);
+      tl.fromTo("#s1-cam", { scale: 1.0, transformOrigin: "860px 640px" }, { scale: 1.12, duration: 5.0, ease: "none" }, 0);
+      tl.fromTo("#s1-prism", { y: 0 }, { y: -28, duration: 2.2, repeat: 1, yoyo: true, ease: "sine.inOut" }, 0);
+      // Hero gestures while explaining hook
+      tl.to("#h1-rarm", { rotation: -48, duration: 0.6, ease: "power2.out" }, 0.3);
+      tl.to("#h1-rfarm", { rotation: -42, duration: 0.6, ease: "power2.out" }, 0.3);
+      tl.to("#h1-larm", { rotation: 24, duration: 0.7, ease: "power2.out" }, 0.5);
+      tl.to("#h1-head", { rotation: 8, duration: 0.8, yoyo: true, repeat: 2, ease: "sine.inOut" }, 0.4);
+      tl.to("#h1-eyes", { scaleY: 0.15, transformOrigin: "center", duration: 0.08, yoyo: true, repeat: 1 }, 2.1);
+      tl.to("#h1-rarm", { rotation: -75, duration: 0.5, ease: "power2.inOut" }, 2.6);
+      tl.to("#s1-orb1", { y: -120, opacity: 0, duration: 1.6, ease: "power1.out" }, 2.8);
+      tl.to("#s1-orb2", { y: -140, opacity: 0, duration: 1.6, ease: "power1.out" }, 3.1);
+      tl.to("#s1-orb3", { y: -160, opacity: 0, duration: 1.6, ease: "power1.out" }, 3.4);
+      tl.to("#scene-1", { opacity: 0, duration: 0.2 }, 4.85);
 
-      // SCENE 1: Hook (0.0 -> 4.95s)
-      tl.fromTo("#scene-1", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0);
-      tl.fromTo("#img-1", { scale: 1.02, y: 12 }, { scale: 1.12, y: -18, duration: 5.1, ease: "none" }, 0);
-      tl.fromTo("#hook-banner", { opacity: 0, y: 24, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 0.15);
-      tl.to("#hook-banner", { opacity: 0, y: -18, duration: 0.3 }, 4.55);
-      tl.to("#orb-blue", { y: -180, x: -30, opacity: 0, duration: 2.8, ease: "power1.out" }, 1.2);
-      tl.to("#orb-green", { y: -210, x: 40, opacity: 0, duration: 3.0, ease: "power1.out" }, 1.5);
-      tl.to("#orb-gold", { y: -240, opacity: 0, duration: 2.6, ease: "power1.out" }, 1.8);
-      tl.to("#orb-violet", { y: -200, x: -20, opacity: 0, duration: 2.8, ease: "power1.out" }, 2.0);
-      tl.to("#scene-1", { opacity: 0, duration: 0.25 }, 4.82);
+      // SCENE 2 (4.95 -> 9.25s): Speaks lie -> Sky cracks & drains Blue -> Grey
+      tl.fromTo("#flash-white", { opacity: 0.65 }, { opacity: 0, duration: 0.25 }, 4.95);
+      tl.set("#scene-2", { opacity: 1 }, 4.95);
+      tl.fromTo("#s2-cam", { scale: 1.06, transformOrigin: "960px 620px" }, { scale: 1.0, duration: 4.3, ease: "none" }, 4.95);
+      // Character looks up & speaks lie
+      tl.to("#h2-head", { rotation: -18, duration: 0.5, ease: "power2.out" }, 5.05);
+      tl.fromTo("#s2-lie-ring", { attr: { r: 20 }, opacity: 0.9 }, { attr: { r: 220 }, opacity: 0, duration: 0.9, ease: "power2.out" }, 5.4);
+      // Sky cracks & wipes grey
+      tl.to("#s2-crack", { strokeDashoffset: 0, duration: 0.55, ease: "power3.out" }, 5.95);
+      tl.to("#s2-grey-wipe", { clipPath: "inset(0 0% 0 0)", duration: 1.5, ease: "power2.inOut" }, 6.15);
+      // Character raises arm in shock & leans back
+      tl.to("#h2-rarm", { rotation: -130, duration: 0.45, ease: "back.out(1.4)" }, 6.1);
+      tl.to("#h2-rfarm", { rotation: -22, duration: 0.45 }, 6.1);
+      tl.to("#h2-larm", { rotation: 28, duration: 0.5 }, 6.2);
+      tl.to("#h2-eyes", { scaleY: 1.4, transformOrigin: "center", duration: 0.25 }, 6.1);
+      tl.to("#scene-2", { opacity: 0, duration: 0.2 }, 9.15);
 
-      // SCENE 2: Blue Sky Gone (4.95 -> 9.25s)
-      tl.fromTo("#flash-white", { opacity: 0.75 }, { opacity: 0, duration: 0.32, ease: "power2.out" }, 4.95);
-      tl.fromTo("#scene-2", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 4.90);
-      tl.fromTo("#img-2", { scale: 1.10, x: -12 }, { scale: 1.01, x: 14, duration: 4.4, ease: "none" }, 4.90);
-      tl.to("#sky-crack", { strokeDashoffset: 0, duration: 0.85, ease: "power3.out" }, 5.05);
-      // Drain Blue swatch at 5.2s
-      tl.to("#sw-blue", { backgroundColor: "#334155", boxShadow: "none", borderColor: "#475569", scale: 0.82, opacity: 0.45, duration: 0.35 }, 5.2);
-      tl.to("#lbl-5", { opacity: 0, duration: 0.15 }, 5.2);
-      tl.to("#lbl-4", { opacity: 1, duration: 0.15 }, 5.25);
-      tl.to("#scene-2", { opacity: 0, duration: 0.25 }, 9.10);
+      // SCENE 3 (9.25 -> 13.15s): Walking in park while trees turn to ash
+      tl.fromTo("#flash-white", { opacity: 0.45 }, { opacity: 0, duration: 0.22 }, 9.25);
+      tl.set("#scene-3", { opacity: 1 }, 9.25);
+      tl.fromTo("#rig-s3", { x: 320 }, { x: 1180, duration: 3.1, ease: "none" }, 9.3);
+      addWalkCycle(tl, "h3", 9.3, 3, 0.48);
+      // Camera tracks character + trees turn grey behind/around him
+      tl.fromTo("#s3-cam", { x: 60 }, { x: -120, duration: 3.9, ease: "none" }, 9.25);
+      tl.to("#s3-ash-wipe", { clipPath: "inset(0 0% 0 0)", duration: 2.6, ease: "power1.inOut" }, 9.9);
+      tl.to(["#s3-t1-c", "#s3-t2-c", "#s3-t3-c"], { fill: "#3f3f46", stagger: 0.55, duration: 0.6 }, 10.1);
+      tl.to(".s3-flower", { fill: "#71717a", scale: 0.4, stagger: 0.2, duration: 0.4 }, 10.2);
+      tl.fromTo(".s3-ash", { opacity: 0.85, y: 0 }, { opacity: 0, y: -220, x: 90, stagger: 0.18, duration: 2.2, ease: "power1.out" }, 10.3);
+      // Stops and looks down sadly
+      tl.to("#h3-head", { rotation: 16, duration: 0.4 }, 12.25);
+      tl.to("#scene-3", { opacity: 0, duration: 0.2 }, 13.05);
 
-      // SCENE 3: Trees & Flowers to Ash (9.25 -> 13.15s)
-      tl.fromTo("#flash-white", { opacity: 0.55 }, { opacity: 0, duration: 0.28, ease: "power2.out" }, 9.25);
-      tl.fromTo("#scene-3", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 9.20);
-      tl.fromTo("#img-3", { scale: 1.01, x: 14 }, { scale: 1.11, x: -14, duration: 4.0, ease: "none" }, 9.20);
-      tl.to(".ash-dot", { y: -260, x: 75, opacity: 0, stagger: 0.18, duration: 2.8, ease: "power1.out" }, 9.35);
-      // Drain Green & Gold swatches
-      tl.to(["#sw-green", "#sw-gold"], { backgroundColor: "#334155", boxShadow: "none", borderColor: "#475569", scale: 0.82, opacity: 0.45, stagger: 0.25, duration: 0.35 }, 9.5);
-      tl.to("#lbl-4", { opacity: 0, duration: 0.15 }, 9.7);
-      tl.to("#lbl-2", { opacity: 1, duration: 0.15 }, 9.75);
-      tl.to("#scene-3", { opacity: 0, duration: 0.25 }, 13.00);
+      // SCENE 4 (13.15 -> 19.03s): Isolated Crimson stickman in B&W crowd
+      tl.fromTo("#flash-white", { opacity: 0.5 }, { opacity: 0, duration: 0.22 }, 13.15);
+      tl.set("#scene-4", { opacity: 1 }, 13.15);
+      tl.fromTo("#s4-cam", { scale: 1.0, transformOrigin: "960px 680px" }, { scale: 1.15, duration: 5.8, ease: "none" }, 13.15);
+      // Crowd stickmen walk across screen
+      tl.fromTo("#crowd-b1", { x: -100 }, { x: 2480, duration: 5.6, ease: "none" }, 13.2);
+      addWalkCycle(tl, "cb1", 13.2, 6, 0.45);
+      tl.fromTo("#crowd-b2", { x: 2450 }, { x: -200, duration: 5.7, ease: "none" }, 13.2);
+      addWalkCycle(tl, "cb2", 13.2, 6, 0.45);
+      tl.fromTo("#crowd-b3", { x: -320 }, { x: 2300, duration: 5.8, ease: "none" }, 13.5);
+      addWalkCycle(tl, "cb3", 13.5, 6, 0.45);
+      tl.fromTo("#crowd-f1", { x: 1950 }, { x: -240, duration: 5.2, ease: "none" }, 13.4);
+      addWalkCycle(tl, "cf1", 13.4, 6, 0.42);
+      tl.fromTo("#crowd-f2", { x: -200 }, { x: 2000, duration: 5.4, ease: "none" }, 13.6);
+      addWalkCycle(tl, "cf2", 13.6, 6, 0.42);
+      // Hero looks left and right, lonely pulse
+      tl.to("#h4-eyes", { x: -10, duration: 0.5 }, 14.2);
+      tl.to("#h4-eyes", { x: 10, duration: 0.6 }, 15.6);
+      tl.to("#h4-eyes", { x: 0, duration: 0.5 }, 17.2);
+      tl.fromTo("#s4-pulse", { attr: { r: 70 }, opacity: 0.75 }, { attr: { r: 420 }, opacity: 0, duration: 2.0, repeat: 2, ease: "power2.out" }, 13.5);
+      tl.to("#scene-4", { opacity: 0, duration: 0.2 }, 18.93);
 
-      // SCENE 4: Monochrome World + Red Survivor (13.15 -> 19.03s)
-      tl.fromTo("#flash-white", { opacity: 0.6 }, { opacity: 0, duration: 0.3, ease: "power2.out" }, 13.15);
-      tl.fromTo("#scene-4", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 13.10);
-      tl.fromTo("#img-4", { scale: 1.12, y: -14 }, { scale: 1.00, y: 12, duration: 6.0, ease: "none" }, 13.10);
-      tl.fromTo("#radar-1", { attr: { r: 60 }, opacity: 0.8 }, { attr: { r: 440 }, opacity: 0, duration: 2.0, repeat: 2, ease: "power2.out" }, 13.5);
-      tl.fromTo("#radar-2", { attr: { r: 60 }, opacity: 0.7 }, { attr: { r: 440 }, opacity: 0, duration: 2.0, repeat: 2, ease: "power2.out" }, 14.3);
-      // Drain Violet -> ONLY RED LEFT!
-      tl.to("#sw-violet", { backgroundColor: "#334155", boxShadow: "none", borderColor: "#475569", scale: 0.82, opacity: 0.45, duration: 0.35 }, 13.5);
-      tl.to("#lbl-2", { opacity: 0, duration: 0.15 }, 13.55);
-      tl.to("#lbl-1", { opacity: 1, duration: 0.15 }, 13.6);
-      tl.to("#scene-4", { opacity: 0, duration: 0.25 }, 18.88);
+      // SCENE 5 (19.03 -> 24.77s): Cracked Mirror Twist
+      tl.fromTo("#flash-white", { opacity: 0.55 }, { opacity: 0, duration: 0.25 }, 19.03);
+      tl.set("#scene-5", { opacity: 1 }, 19.03);
+      tl.fromTo("#s5-cam", { scale: 1.0, transformOrigin: "1100px 540px" }, { scale: 1.12, duration: 5.7, ease: "none" }, 19.03);
+      // Both real & mirror raise hand toward glass
+      tl.to("#h5-rarm", { rotation: -78, duration: 0.8, ease: "power2.out" }, 19.3);
+      tl.to("#h5r-larm", { rotation: 78, duration: 0.8, ease: "power2.out" }, 19.3);
+      tl.to("#h5g-larm", { rotation: 78, duration: 0.8, ease: "power2.out" }, 19.3);
+      // Crack + reflection drains to monochrome grey
+      tl.to("#s5-crack", { opacity: 0.9, duration: 0.12 }, 20.6);
+      tl.to("#rig-s5-ref-red", { opacity: 0, duration: 1.4, ease: "power2.inOut" }, 20.7);
+      tl.to("#rig-s5-ref-grey", { opacity: 1, duration: 1.4, ease: "power2.inOut" }, 20.7);
+      // Real character recoils & drops head
+      tl.to("#h5-rarm", { rotation: 10, duration: 0.5, ease: "power2.in" }, 21.8);
+      tl.to("#h5-head", { rotation: 14, duration: 0.7 }, 22.0);
+      tl.to("#scene-5", { opacity: 0, duration: 0.2 }, 24.67);
 
-      // SCENE 5: Cracked Mirror Twist (19.03 -> 24.77s)
-      tl.fromTo("#flash-red", { opacity: 0.8 }, { opacity: 0, duration: 0.45, ease: "power3.out" }, 19.03);
-      tl.fromTo("#scene-5", { opacity: 0 }, { opacity: 1, duration: 0.22 }, 19.00);
-      tl.fromTo("#img-5", { scale: 1.02, x: -8 }, { scale: 1.13, x: 8, duration: 5.8, ease: "none" }, 19.00);
-      tl.fromTo(".ember-spark", { opacity: 0.9, y: 0 }, { opacity: 0, y: 180, x: -45, stagger: 0.22, duration: 2.2, repeat: 1, ease: "power2.in" }, 19.2);
-      // Last red swatch flickers & cracks
-      tl.to("#sw-red", { scale: 1.35, opacity: 0.25, duration: 0.35, repeat: 5, yoyo: true }, 20.5);
-      tl.to("#lbl-1", { opacity: 0, duration: 0.15 }, 22.75);
-      tl.to("#lbl-0", { opacity: 1, duration: 0.15 }, 22.8);
-      tl.to("#scene-5", { opacity: 0, duration: 0.25 }, 24.62);
+      // SCENE 6 (24.77 -> 31.0s): Rooftop Edge + Last Crimson Ember
+      tl.set("#scene-6", { opacity: 1 }, 24.77);
+      tl.fromTo("#rig-s6", { x: 760 }, { x: 890, duration: 1.4, ease: "power1.out" }, 24.8);
+      addWalkCycle(tl, "h6", 24.8, 1, 0.55);
+      // Extends right hand toward floating last ember
+      tl.to("#h6-rarm", { rotation: -84, duration: 0.7, ease: "power2.out" }, 26.1);
+      tl.to("#h6-rfarm", { rotation: -12, duration: 0.7 }, 26.1);
+      tl.fromTo("#s6-ember", { y: 0 }, { y: -26, duration: 1.4, repeat: 2, yoyo: true, ease: "sine.inOut" }, 25.0);
+      tl.to("#s6-ember-aura", { scale: 1.45, opacity: 0.5, transformOrigin: "center", duration: 0.9, repeat: 4, yoyo: true }, 25.2);
+      tl.fromTo("#s6-cam", { scale: 1.08, transformOrigin: "920px 580px" }, { scale: 0.98, duration: 6.2, ease: "power1.out" }, 24.77);
 
-      // SCENE 6: Outro / Last Ember (24.77 -> 31.0s)
-      tl.fromTo("#scene-6", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 24.72);
-      tl.fromTo("#img-6", { scale: 1.00, y: 10 }, { scale: 1.12, y: -12, duration: 6.3, ease: "none" }, 24.72);
-      tl.to("#last-ember-glow", { scale: 1.5, opacity: 0.52, transformOrigin: "508px 1075px", duration: 0.9, repeat: 5, yoyo: true, ease: "sine.inOut" }, 24.8);
-      tl.fromTo("#cta-card", { opacity: 0, y: 24, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 27.65);
-
-      // Synced Captions matched to exact VTT timestamps
-      const caps = [
-        ["#cap-1", 0.08, 4.88],
-        ["#cap-2", 4.94, 9.18],
-        ["#cap-3", 9.24, 13.08],
-        ["#cap-4", 13.14, 18.96],
-        ["#cap-5", 19.02, 24.70],
-        ["#cap-6", 24.76, 27.86],
-        ["#cap-7", 27.92, 30.85]
+      // Clean bottom subtitles matched to exact vo.vtt timestamps
+      const subs = [
+        ["#sub-1", 0.08, 4.88],
+        ["#sub-2", 4.94, 9.18],
+        ["#sub-3", 9.24, 13.08],
+        ["#sub-4", 13.14, 18.96],
+        ["#sub-5", 19.02, 24.70],
+        ["#sub-6", 24.76, 27.86],
+        ["#sub-7", 27.92, 30.85]
       ];
-      caps.forEach(([sel, start, end]) => {
-        tl.fromTo(sel, { opacity: 0, y: 20, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.18, ease: "power2.out" }, start);
+      subs.forEach(([sel, start, end]) => {
+        tl.fromTo(sel, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, start);
         if (end < 30.8) {
-          tl.to(sel, { opacity: 0, y: -14, duration: 0.16 }, end);
+          tl.to(sel, { opacity: 0, y: -8, duration: 0.14 }, end);
         }
       });
 
