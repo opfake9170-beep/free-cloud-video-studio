@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #050508;
+        --crimson: #e11d48;
+        --ember: #fb7185;
+        --gold: #facc15;
+        --sky: #38bdf8;
+        --emerald: #22c55e;
+        --violet: #a855f7;
+        --ink: #f8fafc;
+        --muted: #64748b;
+        --glass: rgba(8, 8, 14, 0.84);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+
+      .scene-layer {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        opacity: 0;
+      }
+
+      .scene-img {
+        position: absolute;
+        inset: -3%;
+        width: 106%;
+        height: 106%;
+        object-fit: cover;
+        transform-origin: center center;
+      }
+
+      .scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(4, 4, 8, 0.88) 0%,
+          rgba(4, 4, 8, 0.14) 24%,
+          rgba(4, 4, 8, 0.12) 66%,
+          rgba(4, 4, 8, 0.94) 100%
+        );
+        pointer-events: none;
+      }
+
+      .vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 48%, transparent 45%, rgba(0, 0, 0, 0.72) 100%);
+        pointer-events: none;
+        z-index: 25;
+      }
+
+      .flash-overlay {
+        position: absolute;
+        inset: 0;
+        background: #ffffff;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 38;
+      }
+
+      .red-flash {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, rgba(225, 29, 72, 0.35), rgba(225, 29, 72, 0.75));
+        opacity: 0;
+        pointer-events: none;
+        z-index: 37;
+      }
+
+      /* Top HUD */
+      .hud-top {
+        position: absolute;
+        top: 64px;
+        left: 48px;
+        right: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 40;
+      }
+
+      .brand-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 26px;
+        border-radius: 999px;
+        background: var(--glass);
+        border: 2px solid rgba(225, 29, 72, 0.55);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ember);
+      }
+
+      .ember-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--crimson);
+        box-shadow: 0 0 18px var(--crimson), 0 0 32px var(--ember);
+      }
+
+      .lie-hud {
+        display: inline-flex;
+        align-items: center;
+        gap: 18px;
+        padding: 12px 24px;
+        border-radius: 999px;
+        background: var(--glass);
+        border: 2px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      }
+
+      .lie-label-wrap {
+        position: relative;
+        width: 128px;
+        height: 28px;
+      }
+
+      .lie-label {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        font-size: 21px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        color: #cbd5e1;
+        opacity: 0;
+      }
+
+      .swatches {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .swatch {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.45);
+        box-shadow: 0 0 12px currentColor;
+      }
+
+      /* Hook Title Card (first 4.8s) */
+      .hook-banner {
+        position: absolute;
+        top: 175px;
+        left: 60px;
+        right: 60px;
+        text-align: center;
+        z-index: 35;
+        opacity: 0;
+      }
+
+      .hook-kicker {
+        display: inline-block;
+        padding: 8px 22px;
+        border-radius: 999px;
+        background: rgba(225, 29, 72, 0.22);
+        border: 1.5px solid rgba(251, 113, 133, 0.6);
+        color: var(--ember);
+        font-size: 22px;
+        font-weight: 900;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+      }
+
+      .hook-title {
+        font-size: 54px;
+        font-weight: 900;
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+        text-shadow: 0 10px 34px rgba(0, 0, 0, 0.92);
+      }
+
+      .hook-title span {
+        color: var(--ember);
+      }
+
+      /* Dynamic SVG FX Layer */
+      .fx-svg {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        pointer-events: none;
+        z-index: 20;
+      }
+
+      /* Final CTA Card (27.8s - 31.0s) */
+      .cta-card {
+        position: absolute;
+        top: 220px;
+        left: 90px;
+        right: 90px;
+        padding: 34px 36px;
+        border-radius: 32px;
+        background: rgba(10, 10, 16, 0.88);
+        border: 2px solid rgba(225, 29, 72, 0.72);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88), 0 0 40px rgba(225, 29, 72, 0.25);
+        text-align: center;
+        z-index: 42;
+        opacity: 0;
+      }
+
+      .cta-q {
+        font-size: 40px;
+        font-weight: 900;
+        color: #ffffff;
+        margin-bottom: 14px;
+      }
+
+      .cta-sub {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--gold);
+        letter-spacing: 0.04em;
+      }
+
+      /* Captions */
+      .caption-stage {
+        position: absolute;
+        left: 48px;
+        right: 48px;
+        bottom: 110px;
+        height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 45;
+      }
+
+      .caption-line {
+        position: absolute;
+        width: 100%;
+        text-align: center;
+        padding: 24px 30px;
+        border-radius: 28px;
+        background: rgba(5, 5, 10, 0.90);
+        border: 2px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.88);
+        font-size: 42px;
+        font-weight: 900;
+        line-height: 1.28;
+        letter-spacing: -0.01em;
+        color: #f8fafc;
+        opacity: 0;
+      }
+
+      .caption-line .red {
+        color: #fb7185;
+        text-shadow: 0 0 20px rgba(225, 29, 72, 0.65);
+      }
+
+      .caption-line .gold {
+        color: #facc15;
+      }
+
+      .caption-line .blue {
+        color: #38bdf8;
+      }
+
+      .caption-line .ash {
+        color: #94a3b8;
+      }
+
+      /* Progress bar */
+      .progress-wrap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 12px;
+        background: rgba(255, 255, 255, 0.12);
+        z-index: 50;
+      }
+
+      #progress-bar {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, var(--crimson), var(--ember), var(--gold));
+        transform-origin: left center;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="31.0"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- Scene 1: Hook (0.0 - 4.95s) -->
+      <section class="scene-layer" id="scene-1">
+        <img class="scene-img" id="img-1" src="assets/scenes/scene_1.jpg" alt="" />
+        <svg class="fx-svg" viewBox="0 0 1080 1920">
+          <circle id="orb-blue" cx="440" cy="860" r="14" fill="#38bdf8" opacity="0.85" />
+          <circle id="orb-green" cx="630" cy="820" r="12" fill="#22c55e" opacity="0.85" />
+          <circle id="orb-gold" cx="560" cy="760" r="10" fill="#facc15" opacity="0.9" />
+          <circle id="orb-violet" cx="490" cy="730" r="11" fill="#a855f7" opacity="0.85" />
+        </svg>
+        <div class="scrim"></div>
+      </section>
+
+      <!-- Scene 2: Blue Sky Gone (4.95 - 9.25s) -->
+      <section class="scene-layer" id="scene-2">
+        <img class="scene-img" id="img-2" src="assets/scenes/scene_2.jpg" alt="" />
+        <svg class="fx-svg" viewBox="0 0 1080 1920">
+          <path
+            id="sky-crack"
+            d="M 520 120 L 580 340 L 490 520 L 610 740 L 540 960"
+            fill="none"
+            stroke="#e2e8f0"
+            stroke-width="6"
+            stroke-linecap="round"
+            stroke-dasharray="1100"
+            stroke-dashoffset="1100"
+            opacity="0.85"
+          />
+        </svg>
+        <div class="scrim"></div>
+      </section>
+
+      <!-- Scene 3: Trees & Flowers Turn to Ash (9.25 - 13.15s) -->
+      <section class="scene-layer" id="scene-3">
+        <img class="scene-img" id="img-3" src="assets/scenes/scene_3.jpg" alt="" />
+        <svg class="fx-svg" viewBox="0 0 1080 1920">
+          <circle class="ash-dot" cx="180" cy="1280" r="6" fill="#cbd5e1" opacity="0.7" />
+          <circle class="ash-dot" cx="340" cy="1120" r="4" fill="#94a3b8" opacity="0.6" />
+          <circle class="ash-dot" cx="760" cy="980" r="7" fill="#cbd5e1" opacity="0.65" />
+          <circle class="ash-dot" cx="890" cy="1240" r="5" fill="#94a3b8" opacity="0.7" />
+          <circle class="ash-dot" cx="620" cy="1380" r="6" fill="#e2e8f0" opacity="0.55" />
+          <circle class="ash-dot" cx="260" cy="920" r="5" fill="#cbd5e1" opacity="0.6" />
+        </svg>
+        <div class="scrim"></div>
+      </section>
+
+      <!-- Scene 4: Monochrome World + Red Survivor (13.15 - 19.03s) -->
+      <section class="scene-layer" id="scene-4">
+        <img class="scene-img" id="img-4" src="assets/scenes/scene_4.jpg" alt="" />
+        <svg class="fx-svg" viewBox="0 0 1080 1920">
+          <circle
+            id="radar-1"
+            cx="535"
+            cy="960"
+            r="90"
+            fill="none"
+            stroke="#e11d48"
+            stroke-width="4"
+            opacity="0"
+          />
+          <circle
+            id="radar-2"
+            cx="535"
+            cy="960"
+            r="90"
+            fill="none"
+            stroke="#fb7185"
+            stroke-width="3"
+            opacity="0"
+          />
+        </svg>
+        <div class="scrim"></div>
+      </section>
+
+      <!-- Scene 5: Cracked Mirror Twist (19.03 - 24.77s) -->
+      <section class="scene-layer" id="scene-5">
+        <img class="scene-img" id="img-5" src="assets/scenes/scene_5.jpg" alt="" />
+        <svg class="fx-svg" viewBox="0 0 1080 1920">
+          <circle class="ember-spark" cx="680" cy="840" r="5" fill="#fb7185" opacity="0" />
+          <circle class="ember-spark" cx="730" cy="940" r="4" fill="#e11d48" opacity="0" />
+          <circle class="ember-spark" cx="620" cy="1060" r="6" fill="#fda4af" opacity="0" />
+          <circle class="ember-spark" cx="770" cy="1180" r="5" fill="#e11d48" opacity="0" />
+        </svg>
+        <div class="scrim"></div>
+      </section>
+
+      <!-- Scene 6: Outro / Last Ember (24.77 - 31.0s) -->
+      <section class="scene-layer" id="scene-6">
+        <img class="scene-img" id="img-6" src="assets/scenes/scene_6.jpg" alt="" />
+        <svg class="fx-svg" viewBox="0 0 1080 1920">
+          <circle id="last-ember-glow" cx="508" cy="1075" r="42" fill="#e11d48" opacity="0.28" />
+        </svg>
+        <div class="scrim"></div>
+      </section>
+
+      <div class="vignette"></div>
+      <div class="flash-overlay" id="flash-white"></div>
+      <div class="red-flash" id="flash-red"></div>
+
+      <!-- Persistent Top HUD -->
+      <div class="hud-top">
+        <div class="brand-pill" id="brand-pill">
+          <span class="ember-dot" id="ember-dot"></span>
+          <span>LAAL KAHAANI</span>
+        </div>
+        <div class="lie-hud" id="lie-hud">
+          <div class="lie-label-wrap">
+            <span class="lie-label" id="lbl-5" style="opacity: 1">RANG: 5/5</span>
+            <span class="lie-label" id="lbl-4">RANG: 4/5</span>
+            <span class="lie-label" id="lbl-2">RANG: 2/5</span>
+            <span class="lie-label" id="lbl-1" style="color: #fb7185">RANG: 1/5</span>
+            <span class="lie-label" id="lbl-0" style="color: #fb7185">RANG: 0/5 ?</span>
+          </div>
+          <div class="swatches">
+            <span class="swatch" id="sw-blue" style="background: #38bdf8; color: #38bdf8"></span>
+            <span class="swatch" id="sw-green" style="background: #22c55e; color: #22c55e"></span>
+            <span class="swatch" id="sw-gold" style="background: #facc15; color: #facc15"></span>
+            <span class="swatch" id="sw-violet" style="background: #a855f7; color: #a855f7"></span>
+            <span class="swatch" id="sw-red" style="background: #e11d48; color: #e11d48"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hook Title -->
+      <div class="hook-banner" id="hook-banner">
+        <div class="hook-kicker">KYA HO AGAR...</div>
+        <div class="hook-title">Har <span>JHOOTH</span> Ek Rang Cheen Le?</div>
+      </div>
+
+      <!-- Outro CTA Card -->
+      <div class="cta-card" id="cta-card">
+        <div class="cta-q">Aap Kitne Din Bina Jhooth Jee Paoge?</div>
+        <div class="cta-sub">COMMENT MEIN BATAYEIN &amp; SUBSCRIBE!</div>
+      </div>
+
+      <!-- Synced Viral Captions -->
+      <div class="caption-stage">
+        <div class="caption-line" id="cap-1">
+          Kya ho agar har <span class="red">JHOOTH</span> par... duniya se
+          <span class="gold">EK RANG</span> gayab ho jaye?
+        </div>
+        <div class="caption-line" id="cap-2">
+          Pehle jhooth par, aasmaan ka <span class="blue">NEELA RANG</span> hamesha ke liye udd gaya.
+        </div>
+        <div class="caption-line" id="cap-3">
+          Doosre jhooth par, saare ped aur phool <span class="ash">RAAKH</span> ban gaye.
+        </div>
+        <div class="caption-line" id="cap-4">
+          Saal ke ant tak, poori duniya <span class="ash">BLACK &amp; WHITE</span> ho gayi... siwaye aapke
+          <span class="red">LAAL RANG</span> ke.
+        </div>
+        <div class="caption-line" id="cap-5">
+          Kyunki aakhiri jhooth <span class="gold">KHUD SE</span> tha... aur aaj woh rang bhi
+          <span class="red">MITNE WALA HAI.</span>
+        </div>
+        <div class="caption-line" id="cap-6">
+          Kya aap <span class="gold">EK DIN</span> bina jhooth jee paoge?
+        </div>
+        <div class="caption-line" id="cap-7">
+          <span class="red">COMMENT</span> karein aur <span class="gold">SUBSCRIBE</span> karein!
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div id="progress-bar"></div>
+      </div>
+
+      <audio id="voiceover" src="assets/master_audio.wav" data-start="0" data-duration="31.0"></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Global progress + ember dot heartbeat
+      tl.fromTo("#progress-bar", { scaleX: 0 }, { scaleX: 1, duration: 31.0, ease: "none" }, 0);
+      tl.to("#ember-dot", { scale: 1.45, duration: 0.5, repeat: 60, yoyo: true, ease: "sine.inOut" }, 0);
+      tl.fromTo("#brand-pill", { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0);
+      tl.fromTo("#lie-hud", { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.08);
+
+      // SCENE 1: Hook (0.0 -> 4.95s)
+      tl.fromTo("#scene-1", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0);
+      tl.fromTo("#img-1", { scale: 1.02, y: 12 }, { scale: 1.12, y: -18, duration: 5.1, ease: "none" }, 0);
+      tl.fromTo("#hook-banner", { opacity: 0, y: 24, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 0.15);
+      tl.to("#hook-banner", { opacity: 0, y: -18, duration: 0.3 }, 4.55);
+      tl.to("#orb-blue", { y: -180, x: -30, opacity: 0, duration: 2.8, ease: "power1.out" }, 1.2);
+      tl.to("#orb-green", { y: -210, x: 40, opacity: 0, duration: 3.0, ease: "power1.out" }, 1.5);
+      tl.to("#orb-gold", { y: -240, opacity: 0, duration: 2.6, ease: "power1.out" }, 1.8);
+      tl.to("#orb-violet", { y: -200, x: -20, opacity: 0, duration: 2.8, ease: "power1.out" }, 2.0);
+      tl.to("#scene-1", { opacity: 0, duration: 0.25 }, 4.82);
+
+      // SCENE 2: Blue Sky Gone (4.95 -> 9.25s)
+      tl.fromTo("#flash-white", { opacity: 0.75 }, { opacity: 0, duration: 0.32, ease: "power2.out" }, 4.95);
+      tl.fromTo("#scene-2", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 4.90);
+      tl.fromTo("#img-2", { scale: 1.10, x: -12 }, { scale: 1.01, x: 14, duration: 4.4, ease: "none" }, 4.90);
+      tl.to("#sky-crack", { strokeDashoffset: 0, duration: 0.85, ease: "power3.out" }, 5.05);
+      // Drain Blue swatch at 5.2s
+      tl.to("#sw-blue", { backgroundColor: "#334155", boxShadow: "none", borderColor: "#475569", scale: 0.82, opacity: 0.45, duration: 0.35 }, 5.2);
+      tl.to("#lbl-5", { opacity: 0, duration: 0.15 }, 5.2);
+      tl.to("#lbl-4", { opacity: 1, duration: 0.15 }, 5.25);
+      tl.to("#scene-2", { opacity: 0, duration: 0.25 }, 9.10);
+
+      // SCENE 3: Trees & Flowers to Ash (9.25 -> 13.15s)
+      tl.fromTo("#flash-white", { opacity: 0.55 }, { opacity: 0, duration: 0.28, ease: "power2.out" }, 9.25);
+      tl.fromTo("#scene-3", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 9.20);
+      tl.fromTo("#img-3", { scale: 1.01, x: 14 }, { scale: 1.11, x: -14, duration: 4.0, ease: "none" }, 9.20);
+      tl.to(".ash-dot", { y: -260, x: 75, opacity: 0, stagger: 0.18, duration: 2.8, ease: "power1.out" }, 9.35);
+      // Drain Green & Gold swatches
+      tl.to(["#sw-green", "#sw-gold"], { backgroundColor: "#334155", boxShadow: "none", borderColor: "#475569", scale: 0.82, opacity: 0.45, stagger: 0.25, duration: 0.35 }, 9.5);
+      tl.to("#lbl-4", { opacity: 0, duration: 0.15 }, 9.7);
+      tl.to("#lbl-2", { opacity: 1, duration: 0.15 }, 9.75);
+      tl.to("#scene-3", { opacity: 0, duration: 0.25 }, 13.00);
+
+      // SCENE 4: Monochrome World + Red Survivor (13.15 -> 19.03s)
+      tl.fromTo("#flash-white", { opacity: 0.6 }, { opacity: 0, duration: 0.3, ease: "power2.out" }, 13.15);
+      tl.fromTo("#scene-4", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 13.10);
+      tl.fromTo("#img-4", { scale: 1.12, y: -14 }, { scale: 1.00, y: 12, duration: 6.0, ease: "none" }, 13.10);
+      tl.fromTo("#radar-1", { attr: { r: 60 }, opacity: 0.8 }, { attr: { r: 440 }, opacity: 0, duration: 2.0, repeat: 2, ease: "power2.out" }, 13.5);
+      tl.fromTo("#radar-2", { attr: { r: 60 }, opacity: 0.7 }, { attr: { r: 440 }, opacity: 0, duration: 2.0, repeat: 2, ease: "power2.out" }, 14.3);
+      // Drain Violet -> ONLY RED LEFT!
+      tl.to("#sw-violet", { backgroundColor: "#334155", boxShadow: "none", borderColor: "#475569", scale: 0.82, opacity: 0.45, duration: 0.35 }, 13.5);
+      tl.to("#lbl-2", { opacity: 0, duration: 0.15 }, 13.55);
+      tl.to("#lbl-1", { opacity: 1, duration: 0.15 }, 13.6);
+      tl.to("#scene-4", { opacity: 0, duration: 0.25 }, 18.88);
+
+      // SCENE 5: Cracked Mirror Twist (19.03 -> 24.77s)
+      tl.fromTo("#flash-red", { opacity: 0.8 }, { opacity: 0, duration: 0.45, ease: "power3.out" }, 19.03);
+      tl.fromTo("#scene-5", { opacity: 0 }, { opacity: 1, duration: 0.22 }, 19.00);
+      tl.fromTo("#img-5", { scale: 1.02, x: -8 }, { scale: 1.13, x: 8, duration: 5.8, ease: "none" }, 19.00);
+      tl.fromTo(".ember-spark", { opacity: 0.9, y: 0 }, { opacity: 0, y: 180, x: -45, stagger: 0.22, duration: 2.2, repeat: 1, ease: "power2.in" }, 19.2);
+      // Last red swatch flickers & cracks
+      tl.to("#sw-red", { scale: 1.35, opacity: 0.25, duration: 0.35, repeat: 5, yoyo: true }, 20.5);
+      tl.to("#lbl-1", { opacity: 0, duration: 0.15 }, 22.75);
+      tl.to("#lbl-0", { opacity: 1, duration: 0.15 }, 22.8);
+      tl.to("#scene-5", { opacity: 0, duration: 0.25 }, 24.62);
+
+      // SCENE 6: Outro / Last Ember (24.77 -> 31.0s)
+      tl.fromTo("#scene-6", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 24.72);
+      tl.fromTo("#img-6", { scale: 1.00, y: 10 }, { scale: 1.12, y: -12, duration: 6.3, ease: "none" }, 24.72);
+      tl.to("#last-ember-glow", { scale: 1.5, opacity: 0.52, transformOrigin: "508px 1075px", duration: 0.9, repeat: 5, yoyo: true, ease: "sine.inOut" }, 24.8);
+      tl.fromTo("#cta-card", { opacity: 0, y: 24, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 27.65);
+
+      // Synced Captions matched to exact VTT timestamps
+      const caps = [
+        ["#cap-1", 0.08, 4.88],
+        ["#cap-2", 4.94, 9.18],
+        ["#cap-3", 9.24, 13.08],
+        ["#cap-4", 13.14, 18.96],
+        ["#cap-5", 19.02, 24.70],
+        ["#cap-6", 24.76, 27.86],
+        ["#cap-7", 27.92, 30.85]
+      ];
+      caps.forEach(([sel, start, end]) => {
+        tl.fromTo(sel, { opacity: 0, y: 20, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.18, ease: "power2.out" }, start);
+        if (end < 30.8) {
+          tl.to(sel, { opacity: 0, y: -14, duration: 0.16 }, end);
+        }
+      });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

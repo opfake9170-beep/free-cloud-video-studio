@@ -1,0 +1,57 @@
+name: Render TOI-Style 30s Sample
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "toi-sample/**"
+      - ".github/workflows/toi-sample.yml"
+
+jobs:
+  render-toi-sample:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg and Chromium system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install Node dependencies (HyperFrames + GSAP)
+        run: pnpm install --allow-build esbuild
+
+      - name: Ensure HyperFrames headless Chrome
+        run: pnpm exec hyperframes browser ensure
+
+      - name: Generate BGM/SFX & Mix with Hindi Voiceover
+        run: |
+          python3 toi-sample/build_toi_audio.py
+          ffmpeg -y -i toi-sample/assets/vo.mp3 -i toi-sample/assets/bgm_sfx.wav \
+            -filter_complex "[0:a]aresample=44100,volume=1.15[vo];[1:a]aresample=44100,volume=0.45[bgm];[vo][bgm]amix=inputs=2:duration=longest:dropout_transition=2:normalize=0[out]" \
+            -map "[out]" -ar 44100 -ac 2 -t 31.0 toi-sample/assets/master_audio.wav
+
+      - name: Render 9:16 Short via HyperFrames + GSAP
+        run: |
+          mkdir -p output_toi
+          export PATH="$PWD/node_modules/.bin:$PATH"
+          cd toi-sample
+          hyperframes render --fps 30 --resolution portrait --output ../output_toi/toi_what_if_30s.mp4
+
+      - name: Upload 30s TOI-style Sample MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: toi-sample-video
+          path: output_toi/toi_what_if_30s.mp4
+          retention-days: 14
